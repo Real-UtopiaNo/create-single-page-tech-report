@@ -1,6 +1,6 @@
 # 依赖说明
 
-该 skill 的命令行脚本只依赖 Python 标准库；实际制作 PowerPoint 还需要 Agent Runtime 提供可编辑演示文稿生成能力。
+该 skill 的命令行脚本只依赖 Python 标准库。实际交付需要 Agent Runtime 提供可编辑演示文稿生成和独立文案审校能力。
 
 ## 检查命令
 
@@ -16,6 +16,7 @@ python skills/create-single-page-tech-report/verify_dependencies.py
 | --- | --- | --- |
 | 必需 | Python 3.10+ | 无法运行依赖自检和 PPTX 结构校验。 |
 | 必需运行能力 | 可创建、编辑和渲染 `.pptx` 的 presentation 工具 | 无法生成并视觉检查可编辑 PowerPoint。 |
+| 必需运行能力 | 可启动无继承上下文子 Agent 的独立委派能力，以及审校子 Agent 可访问的 [固定版本 Humanizer-zh](https://github.com/op7418/Humanizer-zh/blob/f4518a8eab97b8bfebc66a89d34320a89bef6930/SKILL.md) | 无法完成独立中文文案审校，现有产物按草稿交付并说明原因。 |
 | 可选运行能力 | ImageGen | 来源缺少相关原图时不能生成定制位图；可降级为可编辑基础图形。 |
 
 不需要额外 Python 包、Node.js、浏览器服务或外部网络服务才能运行 `verify_dependencies.py`、`normalize_groupability.py` 和 `validate_single_page_report.py`。
@@ -24,7 +25,7 @@ python skills/create-single-page-tech-report/verify_dependencies.py
 
 `verify_dependencies.py` 会检查当前 Python 版本，并明确报告 Python 包依赖为零。它不会扫描仓库文件，也不会尝试创建 PPTX。
 
-Agent Runtime 中的 presentation 和 ImageGen 工具不是稳定的命令行依赖，脚本无法可靠探测，因此只会输出说明。运行前应由 Agent 根据当前可用工具确认 presentation 能力；ImageGen 缺失只影响定制位图，不应被误报为依赖失败。
+运行前应由 Agent 确认 presentation 能力、独立委派能力以及审校子 Agent 对固定版本指南的访问。依赖自检脚本会提示 presentation 和 ImageGen 能力，但不探测这些工具、独立委派或指南可访问性。ImageGen 缺失只影响定制位图。
 
 ## 产物校验覆盖
 
@@ -43,12 +44,13 @@ Agent Runtime 中的 presentation 和 ImageGen 工具不是稳定的命令行依
 - 文本中不存在与段落默认色重复、会覆盖整框改色的 run 级颜色。
 - 显式换行或包含多个非空段落的文本框已在段落级显式设置 `150%` 行距。
 
-它不会执行完整 OOXML schema 或 PowerPoint 兼容性验证，也不会实际打开 PPTX 或验证用户能否方便地编辑每个对象。它不判断标题语义、事实准确性、字体选择、正文是否小于等于 13 pt、图表是否清晰、页面是否溢出或遮挡，也无法仅凭 OOXML 判断文本是否因文本框宽度自动换行。这些项目必须结合 PPTX 和渲染预览人工复核；自动换行后的多行文本还需人工确认使用 `150%` 行距。
+它不会执行完整 OOXML schema 或 PowerPoint 兼容性验证，也不会实际打开 PPTX 或验证用户能否方便地编辑每个对象。它不检查独立文案审校是否完成，也不判断标题语义、事实准确性、字体选择、正文是否小于等于 13 pt、图表是否清晰、页面是否溢出或遮挡。主 Agent 根据审校子 Agent 的反馈确认审校状态，并结合 PPTX 和渲染预览人工复核内容与视觉效果，包括自动换行后的文本是否使用 `150%` 行距。
 
 ## 修复方向
 
 - Python 版本不足：安装 Python 3.10 或更高版本，并确保 `python` 指向该解释器。
 - 缺少 presentation 能力：改用提供 PowerPoint 创建和渲染工具的 Agent Runtime。
+- 缺少独立委派能力或无法访问审校指南时，确认 Runtime 能否启动无继承上下文的子 Agent，以及子 Agent 能否读取固定版本。若仍无法完成审校，将产物标为草稿并报告原因。
 - 缺少 ImageGen：使用原始来源图片或可编辑基础图形，并在交付说明中记录降级。
 - 校验脚本报告页数或动画失败：删除额外页面或动画后重新导出 `.pptx` 并重跑校验。
 - 校验脚本报告页面尺寸失败：在生成工具中设为标准宽屏物理尺寸后重新导出；不能只把预览图缩成 `16:9`。使用 `@oai/artifact-tool` 时按 `1280 × 720 px`（96 DPI）创建画布。
