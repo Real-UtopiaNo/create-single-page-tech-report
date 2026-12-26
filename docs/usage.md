@@ -2,76 +2,72 @@
 
 ## 典型 Prompt
 
-- `请使用 create-single-page-tech-report，把这篇论文整理成一页中文技术洞察 PPT，按问题、方法、效果组织，优先使用论文原图，并交付可编辑 PPTX、预览图和校验摘要。`
-- `请把这份技术发布材料做成一页事件快报，标题直接总结事件，正文突出关键动作和量化结果，底部给出面向技术决策者的洞察启示。`
-- `请修订这份单页技术汇报，保持一页和无动画，修复信息层级、溢出、遮挡及证据边界问题。`
+- `请用 create-single-page-tech-report 把这篇论文做成一页中文技术洞察 PPT。用论文原图说明任务在哪一步受阻，沿同一个任务讲清方法，再用最直接的对照说明效果和代价。`
+- `请根据这份访谈和提纲做一页技术快报，面向技术负责人。画出新旧流程的差别，区分试点计划与已验证的结果。交付可编辑 PPTX、整页预览和校验摘要。`
+- `请只修订这页 PPT 的方法图和图注，按附件原稿重绘，保留分支、箭头和高亮。让我能在 PowerPoint 中移动图组、单独修改标注。`
 
 ## 输入
 
-| 输入 | 说明 |
-| --- | --- |
-| 来源材料 | 论文 PDF、结构化解析结果、网页正文、Markdown、技术结果或新闻材料。 |
-| 附带资产 | 原始图片、图表、表格、图注和来源定位。 |
-| 目标读者 | 研究者、技术负责人或技术路径决策者。 |
-| 输出路径 | 未明确指定时，使用 `.tmp/runs/<run-id>/create-single-page-tech-report/`。 |
+提供论文及图表、网页正文、新闻访谈、提纲或自拟文案，并说明目标读者和想讲清的问题。有原图、图注、数据表或来源位置时请一并附上。修订已有汇报时，附上原 PPTX，并注明修改范围、指定原稿和必须保留的原话。
 
-请在当前 Agent Runtime 中允许启动一个无继承上下文的审校子 Agent。新制和修订任务都包含独立中文文案审校。
+作者依次启动两位不继承对话上下文的子 Agent。第一位核对技术叙述、图形与证据，第二位按固定版 Humanizer-zh 完成中文终稿。分工见[架构概览](./index.md#多-agent-职责边界)。
 
 ## 推荐流程
 
-1. 阅读 `SKILL.md` 并盘点来源材料及附带资产。
-2. 区分论文与事件快报，确定一句话标题和完整事件概览。
-3. 选择两栏、三栏、四栏或纵向卡片布局。
-4. 优先使用来源原图；没有相关原图时再使用 ImageGen 或可编辑基础图形。
-5. 创建完整、可编辑的 PPTX 初稿。使用底稿时保持原尺寸 `12196763 × 6858000 EMU`。从零建页也可用标准宽屏 `12192000 × 6858000 EMU`（96 DPI 下为 `1280 × 720 px`）。两种画布使用相同的磅值边界。
-6. 把初稿 PPTX、渲染预览、可定位的页面文字、原始材料和修订范围交给审校子 Agent。子 Agent 按固定版本的 Humanizer-zh 审阅标题、概览、正文、图注、可编辑图表标签和底部洞察，回传改稿建议及证据疑点。
-7. 主 Agent 对照来源核对建议，写回 PPTX 的可编辑对象，运行可编辑性规范化脚本并完成结构校验。
-8. 从最终 PPTX 渲染预览，复核溢出、遮挡、对齐和可读性，确认所有自动换行文本也使用 `150%` 行距。
+可把技能目录下的 `assets/PPT模板.pptx` 复制到任务目录，直接编辑标题、概览、正文和洞察。底稿保留 PowerPoint 原生参考线。自行建页时使用标题占位符，或将主标题框命名为 `Title` 或 `主标题`，便于校验器区分主标题与正文。
+
+1. 从具体场景中的困难出发，选一个能看清关键变化的对象。沿图讲清哪一步变了，再核对结果是否直接回答最初的问题。
+2. 优先引用清晰、相关的原图。缺少合适的机制图时，用 ImageGen 探索构图，按选定的设计稿或用户指定图重绘为可编辑对象。自制常规数据图用带内嵌数据的原生图表，逐项查数用原生表格。
+3. 渲染完整初稿并独立审校。修订、复核后交给中文编辑定稿，作者逐项写回，再做最终校验和渲染。
 
 ## 命令入口
 
-以下命令从 workspace 根目录运行。
-
-检查命令行依赖：
+从工作区根目录运行环境自检。
 
 ```powershell
 python skills/create-single-page-tech-report/verify_dependencies.py
 ```
 
-校验最终 PPTX：
-
-把下方 `<run-id>` 替换为本次已有工作根目录的名称，或将 `$reportPath` 改为真实 PPTX 路径。路径放在引号中，以兼容空格及 PowerShell 的特殊字符。
+在 Windows PowerShell 中，将下方 `$task` 指向本次任务目录。示例假设中文终稿已写入 `draft.pptx`，使用新文件名保存成品，并将预览导出到尚未创建的目录。
 
 ```powershell
-$reportPath = '.tmp/runs/<run-id>/create-single-page-tech-report/report.pptx'
-python skills/create-single-page-tech-report/scripts/normalize_groupability.py $reportPath
+$skill = (Resolve-Path -LiteralPath 'skills/create-single-page-tech-report').Path
+$task = (Resolve-Path -LiteralPath (Read-Host '输入本次任务目录')).Path
+$draft = Join-Path $task 'draft.pptx'
+$final = Join-Path $task 'report.pptx'
+$preview = Join-Path $task 'final-preview'
+if ((Test-Path -LiteralPath $final) -or (Test-Path -LiteralPath $preview)) {
+    throw "成品或预览已存在，请为本次输出另选文件名和预览目录。"
+}
 
-python skills/create-single-page-tech-report/scripts/validate_single_page_report.py $reportPath
+python -X utf8 "$skill/scripts/normalize_groupability.py" "$draft" --output "$final"
+if ($LASTEXITCODE -ne 0) { throw "规范化失败" }
+python -X utf8 "$skill/scripts/validate_single_page_report.py" "$final"
+if ($LASTEXITCODE -ne 0) { throw "结构校验失败" }
+& "$skill/scripts/render.ps1" -Deck "$final" -Output "$preview"
 ```
 
-`normalize_groupability.py` 默认原子更新输入文件：删除阻碍选择、移动、缩放、组合和文本编辑的活动锁，并删除与段落默认显式 RGB 色值完全重复的 run 级颜色覆盖；真正的混色强调和与常规编辑无关的锁会保留。它不解析主题色或跨层样式继承；详见[依赖说明](./dependencies.md#产物校验覆盖)。需要保留原文件时使用 `--output <new-file.pptx>`。
+省略 `--output` 会原地更新输入文件。初稿和终稿应使用不同的预览目录。缺少本机 PowerPoint 时，改用可用的渲染器检查终稿，在摘要中说明未完成 PowerPoint 实测。脚本覆盖范围见[依赖说明](./dependencies.md#产物校验覆盖)。
+
+如需将成品合入多页稿，可额外检查指定正文页的边界。示例中 `$deck` 为多页文件，`--slides` 按实际放映顺序指定页码，省略时检查全部页面。单页交付仍使用上面的完整校验。
+
+```powershell
+$deck = Join-Path $task 'deck.pptx'
+python -X utf8 "$skill/scripts/validate_single_page_report.py" "$deck" --guides-only --slides '3-9,11-31'
+```
 
 ## 输出
 
-```text
-.tmp/runs/<run-id>/create-single-page-tech-report/
-|-- report.pptx
-|-- preview.png
-`-- validation.txt
-```
+默认在当前工作根目录的 `create-single-page-tech-report/` 子目录保存文件。父 Agent 已分配任务目录时沿用该目录。交付一页可编辑的 PPTX、从该文件导出的整页预览（示例为 `final-preview/P1.png`）和简短校验摘要。摘要注明初审结论、中文终稿写回核对结果、证据与环境限制。
 
-预览文件名可以随渲染工具变化，但最终结果必须包含可编辑 `.pptx`、至少一张页面预览和校验结果摘要。只有用户明确要求时，才把正式结果复制到指定的可追踪目录。
+任务目录保留所选原图及出处、设计原稿和审校结论。仅在用户指定正式路径时将最终文件保存到该位置。
 
 ## 完成标准
 
-- 严格一页，无动画。保留底稿或标准宽屏尺寸。
+- 严格一页，无动画。保留模板尺寸 `12196763 × 6858000 EMU`，或用标准宽屏 `12192000 × 6858000 EMU`。
 - 主标题在上横线以上。概览、图表、洞察、来源和脚注均在上横线以下、左右与底部参考线以内。中竖线仅辅助对齐。放映时不显示参考线。
-- 普通 slide 对象可选择、移动、缩放和组合；文本可直接编辑并可整框统一改色。
-- 同一文本框的统一颜色不重复写入每个 run；run 级颜色只用于真正的局部强调。
-- 所有多行文本均显式使用 `150%` 行距，包括自动换行、手动换行和多个段落。
-- 标题直接总结事件，概览条可独立说明事实。
-- 技术论文按问题、方法、效果组织并给出量化证据边界。
-- 字体、字号、颜色和图表符合 `SKILL.md`；无溢出、遮挡或不自然换行。
-- 底部洞察启示包含结论与建议，可选行动项。
-- 独立中文文案审校完成，主 Agent 已核对证据并处理审校意见。审校无法完成时，产物标为草稿并说明原因。
-- 自动校验通过，最终 PPTX 已渲染并完成人工复核。
+- 放映时能沿图说清问题、方法与效果，读出比较条件和证据局限。来源与必要限定可在页面及讲者备注中核对。
+- 独立初审和中文定稿均已完成，授权范围内的可编辑中文与终稿逐项一致。局部修订时核对范围外的图文和版面保持原样。审校、固定版指南阅读或定稿未完成时标为草稿并注明原因。
+- 新制可编辑中文用微软雅黑，英文和数字用 Arial。正文一般为 9–12 pt，最大 13 pt。多行文字每段显式使用 `150%` 行距，包括自动折行。
+- 结构校验通过，已在最终预览中核对字体、颜色、图注、自动换行和连线，未发现溢出或遮挡。
+- 在副本中实测文字编辑和整框改色，移动图组时标注、连线跟随。有原生数据图表时，修改一个数据点并确认图形同步更新。

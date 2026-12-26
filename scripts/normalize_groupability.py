@@ -92,7 +92,10 @@ def _solid_rgb(parent: ElementTree.Element | None) -> str | None:
     color = parent.find(
         f"{{{DRAWING_NS}}}solidFill/{{{DRAWING_NS}}}srgbClr"
     )
-    return color.get("val", "").upper() if color is not None else None
+    # Tint, alpha and other transforms can change the same base RGB.
+    if color is None or len(color):
+        return None
+    return color.get("val", "").upper()
 
 
 def _remove_redundant_run_colors(slide: ElementTree.Element) -> int:

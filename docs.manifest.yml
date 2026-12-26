@@ -1,7 +1,7 @@
 schema_version: 1
 name: create-single-page-tech-report
 title: 单页技术洞察汇报
-description: 将技术论文、技术进展或事件材料转化为证据驱动的一页式中文 PowerPoint 汇报。
+description: 将论文、新闻访谈、提纲或文案制作成一页可编辑的中文 PowerPoint，用原图或自绘技术图讲清问题、方法与效果。
 entry: docs/index.md
 nav:
   - title: 能力展示

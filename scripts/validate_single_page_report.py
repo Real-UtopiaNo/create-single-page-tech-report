@@ -6,6 +6,7 @@ import math
 import posixpath
 import re
 import sys
+from collections.abc import Iterator
 from pathlib import Path
 from xml.etree import ElementTree
 from zipfile import BadZipFile, ZipFile
@@ -13,7 +14,14 @@ from zipfile import BadZipFile, ZipFile
 PRESENTATION_NS = "http://schemas.openxmlformats.org/presentationml/2006/main"
 DRAWING_NS = "http://schemas.openxmlformats.org/drawingml/2006/main"
 REL_NS = "http://schemas.openxmlformats.org/officeDocument/2006/relationships"
-NS = {"a": DRAWING_NS, "p": PRESENTATION_NS}
+CHART_NS = "http://schemas.openxmlformats.org/drawingml/2006/chart"
+NS = {"a": DRAWING_NS, "p": PRESENTATION_NS, "c": CHART_NS}
+LAYOUT = Path(__file__).resolve().parents[1] / "references" / "layout.md"
+ACCENT_LIMIT = 3
+FILL_TAGS = {
+    f"{{{DRAWING_NS}}}{name}"
+    for name in ("solidFill", "noFill", "gradFill", "blipFill", "pattFill", "grpFill")
+}
 LOCK_ELEMENT_TAGS = {
     f"{{{DRAWING_NS}}}spLocks",
     f"{{{DRAWING_NS}}}picLocks",
@@ -68,7 +76,10 @@ def solid_rgb(parent: ElementTree.Element | None) -> str | None:
     color = parent.find(
         f"{{{DRAWING_NS}}}solidFill/{{{DRAWING_NS}}}srgbClr"
     )
-    return color.get("val", "").upper() if color is not None else None
+    # Tint, alpha and other transforms can change the same base RGB.
+    if color is None or len(color):
+        return None
+    return color.get("val", "").upper()
 
 
 def redundant_run_color_count(slide: ElementTree.Element) -> int:
@@ -163,6 +174,123 @@ def parse_xml(archive: ZipFile, member: str) -> ElementTree.Element:
         raise ValueError(f"missing required PPTX part: {member}") from exc
     except ElementTree.ParseError as exc:
         raise ValueError(f"invalid XML in {member}: {exc}") from exc
+
+
+def official_accents() -> set[str]:
+    # Keep the official RGB values in one place, alongside the author guidance.
+    layout = LAYOUT.read_text(encoding="utf-8")
+    colors = set()
+    for family in "蓝黄绿":
+        row = re.search(rf"^\|\s*{family}\s*\|([^|\n]+)", layout, re.MULTILINE)
+        cells = row[1] if row else ""
+        values = re.findall(r"#([0-9A-Fa-f]{6})\b", cells)
+        if not values or len(values) != cells.count("#"):
+            raise ValueError(f"missing or malformed {family} palette in {LAYOUT}")
+        colors.update(value.upper() for value in values)
+    return colors
+
+
+def used_text_fills(body: ElementTree.Element) -> Iterator[ElementTree.Element]:
+    # Only inherit a default when a nonempty run actually uses it. A theme
+    # color or noFill also overrides an explicit RGB in a lower-priority style.
+    for paragraph in body.findall("a:p", NS):
+        props = paragraph.find("a:pPr", NS)
+        level = int(props.get("lvl", "0")) + 1 if props is not None else 1
+        defaults = (
+            paragraph.find("a:pPr/a:defRPr", NS),
+            body.find(f"a:lstStyle/a:lvl{level}pPr/a:defRPr", NS),
+            body.find("a:lstStyle/a:defPPr/a:defRPr", NS),
+        )
+        for run in paragraph:
+            if not run.findtext("a:t", "", NS).strip():
+                continue
+            yield from run.findall("a:rPr/a:highlight", NS)
+            yield from run.findall("a:rPr/a:ln", NS)
+            for style in (run.find("a:rPr", NS), *defaults):
+                if style is None:
+                    continue
+                fill = next((child for child in style if child.tag in FILL_TAGS), None)
+                if fill is not None:
+                    yield fill
+                    break
+
+
+def referenced_charts(archive: ZipFile, slide_part: str, ids: set[str]) -> set[str]:
+    folder, filename = posixpath.split(slide_part)
+    rels = parse_xml(archive, f"{folder}/_rels/{filename}.rels")
+    parts = set()
+    for rel in rels:
+        if rel.get("Id") not in ids or rel.get("Type") != f"{REL_NS}/chart":
+            continue
+        target = rel.get("Target", "")
+        if (
+            rel.get("TargetMode", "Internal") != "Internal"
+            or target.startswith("//")
+            or ":" in target
+        ):
+            continue
+        parts.add(posixpath.normpath(posixpath.join(folder, target)).lstrip("/"))
+    return parts
+
+
+def visible_rgb(
+    archive: ZipFile, slide_part: str, slide: ElementTree.Element
+) -> set[str]:
+    colors = set()
+    chart_ids = set()
+
+    def visit(node: ElementTree.Element) -> None:
+        if node.tag.endswith(("}extLst", "}lstStyle", "}endParaRPr")):
+            return
+        if node.tag in {
+            f"{{{PRESENTATION_NS}}}pic",
+            f"{{{PRESENTATION_NS}}}style",
+            f"{{{DRAWING_NS}}}blipFill",
+        }:
+            return
+        if node.tag.startswith(f"{{{PRESENTATION_NS}}}"):
+            nonvisual = node.find("*/p:cNvPr", NS)
+            if (
+                nonvisual is not None
+                and nonvisual.get("hidden", "").lower() in TRUE_VALUES
+            ):
+                return
+        if node.tag.startswith(f"{{{CHART_NS}}}"):
+            deleted = node.find("c:delete", NS)
+            if deleted is not None and deleted.get("val", "1").lower() in TRUE_VALUES:
+                return
+            if node.find("c:symbol[@val='none']", NS) is not None:
+                return
+            if node.tag == f"{{{CHART_NS}}}chart" and (
+                rid := node.get(f"{{{REL_NS}}}id")
+            ):
+                chart_ids.add(rid)
+                return
+        if node.tag == f"{{{DRAWING_NS}}}ln" and node.get("w") == "0":
+            return
+        if node.tag == f"{{{DRAWING_NS}}}srgbClr" and not len(node):
+            colors.add(node.get("val", "").upper())
+        if node.tag in TEXT_BODY_TAGS or node.tag == f"{{{CHART_NS}}}rich":
+            for fill in used_text_fills(node):
+                visit(fill)
+            return
+        for child in node:
+            # txPr defaults apply to labels supplied by chart data, even
+            # without text runs, unless the axis explicitly hides its labels.
+            if (
+                child.tag == f"{{{CHART_NS}}}txPr"
+                and node.find("c:tickLblPos[@val='none']", NS) is not None
+            ):
+                continue
+            visit(child)
+
+    content = slide.find("p:cSld", NS)
+    if content is not None:
+        visit(content)
+    if chart_ids:
+        for part in referenced_charts(archive, slide_part, chart_ids):
+            visit(parse_xml(archive, part))
+    return colors
 
 
 def relationships(archive: ZipFile, part: str, kind: str) -> dict[str, str]:
@@ -356,6 +484,7 @@ def validate(path: Path, *, guides_only: bool = False, slides: str | None = None
                     f"archive contains {len(slide_parts)} slide XML parts; exactly 1 is required"
                 )
 
+            palette = official_accents()
             for slide_part in slide_parts:
                 slide = parse_xml(archive, slide_part)
                 layout = slide_layout(archive, slide_part)
@@ -366,6 +495,13 @@ def validate(path: Path, *, guides_only: bool = False, slides: str | None = None
                     )
                 for issue in guide_issues(slide, layout):
                     errors.append(f"{slide_part}: {issue}")
+                accents = visible_rgb(archive, slide_part, slide) & palette
+                if len(accents) > ACCENT_LIMIT:
+                    values = ", ".join(f"#{value}" for value in sorted(accents))
+                    errors.append(
+                        f"{slide_part} uses {len(accents)} distinct official blue, "
+                        f"yellow and green accent colors (maximum {ACCENT_LIMIT}): {values}"
+                    )
                 timing_nodes = slide.findall(f".//{{{PRESENTATION_NS}}}timing")
                 if timing_nodes:
                     errors.append(
@@ -452,6 +588,7 @@ def main() -> int:
     )
     print(
         "INFO Template or standard widescreen physical size verified. "
+        f"At most {ACCENT_LIMIT} explicit official blue, yellow and green RGB values detected. "
         "Manually review title semantics, evidence boundaries, fonts, body font size, "
         "colors (including theme, transformed, automatic and off-palette colors), "
         "overflow, overlap, chart clarity, the bottom insight, and 150% line "

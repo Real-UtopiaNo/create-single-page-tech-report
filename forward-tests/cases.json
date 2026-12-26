@@ -1,0 +1,65 @@
+{
+  "schema_version": 1,
+  "cases": [
+    {
+      "id": "padoc",
+      "title": "清华大学与腾讯联手让文档解析提速两倍！",
+      "source_url": "https://finance.sina.com.cn/stock/t/2026-08-14/doc-ininhtfn2598258.shtml",
+      "text": "sources/padoc/final/新闻3.txt",
+      "kind": "article",
+      "fixture_sha256": "59a73e90f8d1009746f929be9cb196b7292535c55ab7404ffa6aa37afde18433"
+    },
+    {
+      "id": "openmle",
+      "title": "清华大学与Frontis.AI携手，让AI学会自我进化",
+      "source_url": "https://finance.sina.com.cn/stock/t/2026-08-07/doc-inimpfxz3114137.shtml",
+      "text": "sources/openmle/final/新闻4.txt",
+      "kind": "article",
+      "fixture_sha256": "5a06ee09603a638af5c5fb1e7ce70649ab8346abdda3b11e073d231e5bc7771a"
+    },
+    {
+      "id": "xpeng",
+      "title": "对话小鹏汽车刘先明：押注 “极简模型”，我花了全公司最多的钱",
+      "source_url": "https://finance.sina.com.cn/stock/t/2026-04-14/doc-inhunavy1662732.shtml",
+      "text": "sources/xpeng/final/新闻5.txt",
+      "kind": "article",
+      "fixture_sha256": "1f25b0173eacda82880d078b1a1e7942fdab8077fda3bbde7e6fcf511c68d3a8"
+    },
+    {
+      "id": "dflash",
+      "title": "DFlash: Block Diffusion for Flash Speculative Decoding",
+      "pdf_pages": 13,
+      "source_pdf_sha256": "164076d2389b6e7929ef2ef63d16e2c74945b7f67fc3c751d70ce8d821766fb4",
+      "source_pdf_url": "https://raw.githubusercontent.com/mlresearch/v306/main/assets/chen26bv/chen26bv.pdf",
+      "xml": "sources/dflash/final/dflash.xml",
+      "images": 18,
+      "body_linked_images": 15,
+      "kind": "paper",
+      "fixture_sha256": "81cdb40bc9a54fdcc822c0a74860bb2448c3f55b9da0f017959093ef02e9a735"
+    },
+    {
+      "id": "flashattention-4",
+      "title": "FlashAttention-4: Algorithm and Kernel Pipelining Co-Design for Asymmetric Hardware Scaling",
+      "pdf_pages": 20,
+      "source_pdf_sha256": "7c053b2b45a9d7da93b21f7dbe16ff8a927a9dc7e92537a034ca58a4eb5f10eb",
+      "source_pdf_url": "https://arxiv.org/pdf/2603.05451v1",
+      "xml": "sources/flashattention-4/final/flashattention-4.xml",
+      "images": 12,
+      "body_linked_images": 10,
+      "kind": "paper",
+      "fixture_sha256": "525ada9152a90beb83cf23821079b757fcfb44aee8b1237c24e2ad50082f653b"
+    },
+    {
+      "id": "skillsbench",
+      "title": "SkillsBench: Benchmarking How Well Agent Skills Work Across Diverse Tasks",
+      "pdf_pages": 42,
+      "source_pdf_sha256": "e987ebc3f0084a1ffc8acbca58259e33120b95fcef3876abfad060e169cf210b",
+      "source_pdf_url": "https://arxiv.org/pdf/2602.12670v4",
+      "xml": "sources/skillsbench/final/skillsbench.xml",
+      "images": 39,
+      "body_linked_images": 18,
+      "kind": "paper",
+      "fixture_sha256": "a9946a02a54710b4598808a3d8a685cafa54eeaff84615a80037d5820ba0b35f"
+    }
+  ]
+}

@@ -46,8 +46,9 @@ if ($LASTEXITCODE -ne 0) { throw "结构校验失败" }
 & "$skill/scripts/render.ps1" -Deck "$final" -Output "$preview"
 ```
 
-- [规范化脚本](../scripts/normalize_groupability.py)清理常规编辑锁及与段落默认色重复的局部色值。保留实际强调色。
-- [校验脚本](../scripts/validate_single_page_report.py)检查单页、标准宽屏物理尺寸、动画时序、编辑锁、冗余颜色、可识别的显式多行行距，以及页面和原生图表中显式使用的官方蓝黄绿 RGB 色值数。另遵循当前工作区的交付检查要求。
+- [规范化脚本](../scripts/normalize_groupability.py)清理常规编辑锁及与段落默认色重复的局部色值，保留实际强调色。部分工具导出时会丢失参考线，脚本会从底稿补回单页所用版式缺少的原生参考线。它不移动对象，也不恢复被打散的图组。
+- [校验脚本](../scripts/validate_single_page_report.py)检查单页、模板或标准宽屏尺寸、[参考线边界](layout.md#正文页参考线)、动画时序、编辑锁、冗余颜色、可识别的显式多行行距，以及页面和原生图表中显式使用的官方蓝黄绿 RGB 色值数。报错时按对象名和越界方向调整，重新校验。单页交付使用默认完整检查。
+- 合入多页稿后另跑 `python -X utf8 "$skill/scripts/validate_single_page_report.py" "$deck" --guides-only --slides 3-9,11-31`。`$deck` 为合入后的文件，示例页码换成实际正文页，按放映顺序从 1 起算。整稿均为正文时省略 `--slides`。在预览中复核线宽、箭头、文字溢出、母版元素，以及上方区域是否只放了标题和必要的页眉或导航。
 - [预览脚本](../scripts/render.ps1)使用本机 PowerPoint 只读导出 P1.png。初稿和终稿使用不同目录。在无 PowerPoint 环境下用可用渲染器复核并注明未完成 PowerPoint 实测。
 - 从最终 PPTX 回读页面文字，逐项与编辑终稿核对，忽略纯排版换行。打开最终渲染，检查层级、图文关系与证据、图注、来源、字族、字号、颜色、自动折行的 150% 行距，以及有无遮挡、溢出、孤字和连线错位。实测可编辑性。修订后重新规范化、校验并渲染。
 

@@ -1,0 +1,1408 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<TEI xmlns="http://www.tei-c.org/ns/1.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xlink="http://www.w3.org/1999/xlink" xml:space="preserve" xsi:schemaLocation="http://www.tei-c.org/ns/1.0 https://raw.githubusercontent.com/kermitt2/grobid/master/grobid-home/schemas/xsd/Grobid.xsd">
+	<teiHeader xml:lang="en">
+		<fileDesc>
+			<titleStmt>
+				<title level="a" type="main">DFlash: Block Diffusion for Flash Speculative Decoding</title>
+			</titleStmt>
+			<publicationStmt>
+				<publisher/>
+				<availability status="unknown"><licence/></availability>
+			</publicationStmt>
+			<sourceDesc>
+				<biblStruct>
+					<analytic>
+						<author>
+							<persName coords="1,206.14,143.78,43.46,8.96"><forename type="first">Jian</forename><surname>Chen</surname></persName>
+						</author>
+						<author>
+							<persName coords="1,261.39,143.78,62.28,8.96"><forename type="first">Yesheng</forename><surname>Liang</surname></persName>
+						</author>
+						<author>
+							<persName coords="1,335.45,143.78,49.01,8.96"><forename type="first">Zhijian</forename><surname>Liu</surname></persName>
+						</author>
+						<title level="a" type="main">DFlash: Block Diffusion for Flash Speculative Decoding</title>
+					</analytic>
+					<monogr>
+						<imprint>
+							<date/>
+						</imprint>
+					</monogr>
+					<idno type="MD5">19BB59479A0E19CFEFAA8FEAB1576CF6</idno>
+				</biblStruct>
+			</sourceDesc>
+		</fileDesc>
+		<encodingDesc>
+			<appInfo>
+				<application version="0.8.2" ident="GROBID" when="2026-11-26T09:09+0000">
+					<desc>GROBID - A machine learning software for extracting information from scholarly documents</desc>
+					<label type="revision">a91ee48</label>
+					<label type="parameters">startPage=-1, endPage=-1, consolidateCitations=0, consolidateHeader=0, consolidateFunders=0, includeRawAffiliations=true, includeRawCitations=true, includeRawCopyrights=true, generateTeiIds=false, generateTeiCoordinates=[persName, figure, ref, biblStruct, formula, s], sentenceSegmentation=true, flavor=null</label>
+					<ref target="https://github.com/kermitt2/grobid"/>
+				</application>
+			</appInfo>
+		</encodingDesc>
+		<profileDesc>
+			<textClass>
+				<keywords>GitHub) | Models (Hugging Face)</keywords>
+			</textClass>
+			<abstract>
+<div xmlns="http://www.tei-c.org/ns/1.0"><p><s coords="1,75.37,196.69,194.81,8.64;1,75.37,208.65,195.80,8.64;1,75.37,220.60,195.80,8.64;1,75.37,232.56,161.93,8.64">Autoregressive large language models (LLMs) deliver strong performance but require inherently sequential decoding, leading to high inference latency and poor GPU utilization.</s><s coords="1,242.95,232.56,28.22,8.64;1,75.37,244.51,195.80,8.64;1,75.37,256.47,194.15,8.64;1,75.37,268.42,126.77,8.64">Speculative decoding mitigates this bottleneck by using a fast draft model whose outputs are verified in parallel by the target LLM.</s><s coords="1,205.91,268.42,65.26,8.64;1,75.37,280.20,195.40,8.82;1,75.01,292.33,196.16,8.64;1,75.37,304.29,53.46,8.64">However, existing methods still rely on autoregressive drafting, which remains sequential and constrains practical speedups.</s><s coords="1,131.92,304.29,137.59,8.64;1,75.37,316.24,194.15,8.64;1,75.37,328.20,194.15,8.64;1,75.37,340.15,152.41,8.64">Diffusion LLMs offer a promising alternative by enabling parallel generation, but current diffusion models typically underperform compared with autoregressive models.</s><s coords="1,230.86,340.15,40.31,8.64;1,75.37,351.72,194.15,9.03;1,75.37,364.06,195.80,8.64;1,75.37,376.02,136.75,8.64">In this paper, we introduce DFlash, a speculative decoding framework that employs a lightweight block diffusion model for parallel drafting.</s><s coords="1,215.21,376.02,54.31,8.64;1,75.37,387.97,195.80,8.64;1,75.37,399.93,132.96,8.64">We show that speculative decoding provides a natural and effective setting for diffusion models.</s><s coords="1,212.05,399.93,57.47,8.64;1,75.37,411.88,195.80,8.64;1,75.37,423.84,194.15,8.64;1,75.37,435.79,194.14,8.64;1,75.37,447.75,194.15,8.64;1,75.37,459.70,97.53,8.64">By generating draft tokens in a single forward pass, DFlash enables efficient drafting, and by conditioning the draft model on context features extracted from the target model, it achieves high-quality drafts with higher acceptance rates.</s><s coords="1,176.43,459.70,93.09,8.64;1,75.37,471.66,194.15,8.64;1,75.37,483.61,194.14,8.64;1,75.37,495.57,194.15,8.64;1,75.37,507.52,161.34,8.64">Experiments show that DFlash achieves over 6× lossless acceleration across a range of models and tasks, delivering up to 2.5× higher speedup than the state-of-the-art speculative decoding method EAGLE-3.</s></p></div>
+			</abstract>
+		</profileDesc>
+	</teiHeader>
+	<facsimile>
+		<surface n="1" ulx="0.0" uly="0.0" lrx="612.0" lry="792.0"/>
+		<surface n="2" ulx="0.0" uly="0.0" lrx="612.0" lry="792.0"/>
+		<surface n="3" ulx="0.0" uly="0.0" lrx="612.0" lry="792.0"/>
+		<surface n="4" ulx="0.0" uly="0.0" lrx="612.0" lry="792.0"/>
+		<surface n="5" ulx="0.0" uly="0.0" lrx="612.0" lry="792.0"/>
+		<surface n="6" ulx="0.0" uly="0.0" lrx="612.0" lry="792.0"/>
+		<surface n="7" ulx="0.0" uly="0.0" lrx="612.0" lry="792.0"/>
+		<surface n="8" ulx="0.0" uly="0.0" lrx="612.0" lry="792.0"/>
+		<surface n="9" ulx="0.0" uly="0.0" lrx="612.0" lry="792.0"/>
+		<surface n="10" ulx="0.0" uly="0.0" lrx="612.0" lry="792.0"/>
+		<surface n="11" ulx="0.0" uly="0.0" lrx="612.0" lry="792.0"/>
+		<surface n="12" ulx="0.0" uly="0.0" lrx="612.0" lry="792.0"/>
+		<surface n="13" ulx="0.0" uly="0.0" lrx="612.0" lry="792.0"/>
+	</facsimile>
+	<text xml:lang="en">
+		<body>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head n="1.">Introduction</head><p><s coords="1,55.44,579.98,234.00,8.64;1,55.44,591.93,234.00,8.64;1,55.44,603.89,234.00,8.64;1,55.44,615.84,79.73,8.64">Large language models (LLMs) have enabled a wide range of powerful applications, including conversational agents <ref type="bibr" coords="1,83.63,603.89,74.09,8.64" target="#b34">(Yang et al., 2025;</ref><ref type="bibr" coords="1,160.21,603.89,67.81,8.64" target="#b14">Guo et al., 2025)</ref> and automated programming tools.</s><s coords="1,138.26,615.84,151.18,8.64;1,55.44,627.80,235.65,8.64;1,55.44,639.75,235.66,8.64">Despite their success, LLM inference remains dominated by a sequential, token-by-token generation process, where each output depends on the full preced-</s></p><p><s coords="1,67.20,657.55,2.99,5.18;1,70.69,659.41,55.41,7.77">1 UC San Diego.</s><s coords="1,128.90,659.12,160.77,8.06;1,55.44,669.59,45.27,7.17">Correspondence to: Zhijian Liu &lt;zhijian@ ucsd.edu&gt;.</s><s coords="1,55.16,689.01,81.99,7.86;1,138.36,687.24,7.50,5.24;1,149.35,689.14,140.08,7.73;1,55.19,699.10,108.43,7.93">Proceedings of the 43 rd International Conference on Machine Learning, Seoul, South Korea.</s><s coords="1,166.39,699.26,64.26,7.77">PMLR 306, 2026.</s><s coords="1,233.43,699.26,56.01,7.77;1,55.44,709.22,59.02,7.77">Copyright 2026 by the author(s).</s></p><p><s coords="1,307.44,178.75,47.91,8.64">ing context.</s><s coords="1,358.83,178.75,184.27,8.64;1,307.44,190.71,234.00,8.64;1,307.44,202.66,142.13,8.64">This inherent seriality creates a major performance bottleneck: inference is slow, memory-bound, and fails to fully utilize modern GPUs.</s><s coords="1,453.81,202.66,89.28,8.64;1,307.44,214.62,234.00,8.64;1,307.11,226.57,234.33,8.64;1,307.44,238.53,234.00,8.64;1,307.44,250.48,150.54,8.64">With the recent emergence of long Chain-of-Thought (CoT) reasoning models (OpenAI et al., 2024; <ref type="bibr" coords="1,394.74,226.57,65.58,8.64" target="#b14">Guo et al., 2025)</ref>, this bottleneck has become increasingly critical, as prolonged inference times now dominate the generation process.</s></p><p><s coords="1,307.44,268.41,235.25,8.64;1,307.44,280.37,234.00,8.64;1,307.44,292.33,138.08,8.64">Speculative decoding <ref type="bibr" coords="1,400.58,268.41,99.99,8.64" target="#b17">(Leviathan et al., 2023;</ref><ref type="bibr" coords="1,505.02,268.41,37.67,8.64;1,307.44,280.37,27.66,8.64">Li et al., 2025c;</ref><ref type="bibr" coords="1,338.71,280.37,23.15,8.64">2024;</ref><ref type="bibr" coords="1,365.46,280.37,28.23,8.64">2025b;</ref><ref type="bibr" coords="1,397.29,280.37,68.40,8.64" target="#b6">Cai et al., 2024)</ref> has emerged as a primary solution to this bottleneck.</s><s coords="1,448.60,292.33,92.83,8.64;1,307.44,304.10,234.00,8.82;1,307.44,316.06,234.00,8.82;1,307.44,328.01,27.32,8.59">This paradigm employs a lightweight draft model to speculate a sequence of future tokens, which are then verified in parallel by the large target model.</s><s coords="1,337.86,328.19,203.59,8.64;1,307.44,340.15,235.24,8.64;1,307.44,352.10,234.67,8.64;1,307.44,364.06,148.32,8.64">While this approach achieves lossless acceleration and has been widely integrated into production frameworks, state-of-the-art methods like EAGLE-3 <ref type="bibr" coords="1,471.55,352.10,70.55,8.64">(Li et al., 2025b)</ref> still rely on autoregressive drafting.</s><s coords="1,462.06,364.06,79.37,8.64;1,307.44,376.01,234.00,8.64;1,307.44,387.97,234.00,8.64;1,307.44,399.92,136.69,8.64">This serial drafting process is not only inherently inefficient but also susceptible to error accumulation, which effectively caps achievable speedups at approximately 2-3×.</s></p><p><s coords="1,307.44,417.85,234.17,8.64;1,307.44,429.81,234.00,8.64;1,307.44,441.76,235.74,8.64">Recently, Diffusion LLMs (dLLMs) <ref type="bibr" coords="1,452.90,417.85,62.66,8.64" target="#b25">(Nie et al., 2025</ref>) offer a promising alternative to autoregressive LLMs by enabling parallel text generation and bidirectional context modeling.</s><s coords="1,307.44,453.72,235.25,8.64;1,307.44,465.68,235.65,8.64;1,307.44,477.63,81.36,8.64">Block diffusion models <ref type="bibr" coords="1,405.27,453.72,83.38,8.64" target="#b2">(Arriola et al., 2025;</ref><ref type="bibr" coords="1,491.23,453.72,51.46,8.64;1,307.44,465.68,23.15,8.64" target="#b9">Cheng et al., 2025;</ref><ref type="bibr" coords="1,333.50,465.68,66.34,8.64" target="#b33">Wu et al., 2025)</ref> can denoise a block of masked tokens simultaneously.</s><s coords="1,391.88,477.63,149.56,8.64;1,307.44,489.59,234.00,8.64;1,307.44,501.54,112.17,8.64">However, current open-source dLLMs typically underperform their autoregressive counterparts in terms of generation quality.</s><s coords="1,423.34,501.54,119.76,8.64;1,307.44,513.50,234.00,8.64;1,307.44,525.45,234.36,8.64;1,307.44,537.41,139.98,8.64">Furthermore, maintaining acceptable output quality often necessitates a high number of denoising steps, which significantly diminishes their raw inference speed <ref type="bibr" coords="1,372.17,537.41,70.97,8.64" target="#b27">(Qian et al., 2026)</ref>.</s><s coords="1,307.13,555.34,234.31,8.64;1,307.44,567.29,235.66,8.64;1,307.44,579.25,234.00,8.64;1,307.44,591.20,178.95,8.64">This landscape reveals a critical trade-off: autoregressive models deliver superior performance but suffer from sequential latency, while diffusion models allow for fast, parallel generation but often at the cost of accuracy.</s><s coords="1,490.56,591.20,52.54,8.64;1,307.44,602.98,234.00,8.82;1,307.44,614.94,235.65,8.59;1,307.44,626.89,30.77,8.59">A natural research question follows: Can we combine the strengths of both paradigms while mitigating their respective weaknesses?</s><s coords="1,341.32,627.07,200.11,8.64;1,307.44,639.02,234.00,8.64;1,307.44,650.98,234.00,8.64;1,307.44,662.94,129.79,8.64">A compelling solution lies in leveraging diffusion models for high-speed, parallel drafting, while relying on high-quality autoregressive models for verification to ensure the final output remains lossless.</s><s coords="1,307.44,680.87,234.00,8.64;1,307.44,692.82,234.00,8.64;1,307.44,704.78,39.79,8.64">However, utilizing diffusion for drafting is non-trivial, and existing methods are either impractical or offer limited speedups.</s><s coords="1,353.26,704.78,141.27,8.64;2,119.48,171.56,11.52,5.49;2,175.47,171.56,11.52,5.49;2,231.46,171.56,11.52,5.49;2,287.45,171.56,11.52,5.49;2,343.44,171.56,11.52,5.49;2,399.44,171.56,11.52,5.49;2,455.43,171.56,11.52,5.49;2,132.92,147.84,11.52,5.49;2,188.91,151.23,11.52,5.49;2,244.90,151.23,11.52,5.49;2,300.89,148.97,11.52,5.49;2,356.88,153.49,11.52,5.49;2,412.87,155.75,11.52,5.49;2,468.87,154.05,11.52,5.49;2,146.35,92.87,11.52,5.49;2,202.35,75.36,11.52,5.49;2,258.34,84.02,11.52,5.49;2,314.33,93.06,11.52,5.49;2,370.32,102.28,11.52,5.49;2,426.31,86.09,11.52,5.49;2,482.30,138.05,11.52,5.49;2,480.73,76.38,24.59,5.95;2,480.73,85.46,27.09,5.95;2,480.73,94.53,20.31,5.95;2,54.89,231.50,32.72,7.73">Methods such as DiffuSpec <ref type="bibr" coords="1,471.31,704.78,23.22,8.64">(Li et</ref>  1.00 1.00 1.00 1.00 1.00 1.00 1.00 2.23 2.05 2.05 2.17 1.93 1.81 1.90 5.15 6.08 5.62 5.14 4.65 5.51 2.75 Baseline EAGLE-3 DFlash Figure 1.</s><s coords="2,90.39,231.66,451.05,7.77;2,55.16,241.63,82.26,7.77">Speedup comparison between DFlash, EAGLE-3 against Autoregressive Decoding on Qwen3-8B (Yang et al., 2025) with the Transformers backend.</s><s coords="2,140.20,241.63,262.19,7.77">Overall, DFlash achieves more than 2.5× higher speedup than EAGLE-3.</s></p><p><s coords="2,55.44,273.85,235.24,8.64;2,55.19,285.81,112.91,8.64">and SpecDiff-2 <ref type="bibr" coords="2,119.89,273.85,85.24,8.64" target="#b30">(Sandler et al., 2025)</ref> utilize massive (e.g., 7B parameter) draft models.</s><s coords="2,171.19,285.81,119.91,8.64;2,55.44,297.76,235.75,8.64">This significant memory footprint is often prohibitively expensive for real-world serving.</s><s coords="2,55.44,309.72,234.00,8.64;2,55.44,321.67,234.00,8.64;2,55.44,333.63,222.88,8.64">Furthermore, while these large drafters offer relatively high quality draft tokens and acceptance lengths, the high drafting latency limits their practical speedups to a modest 3-4×.</s><s coords="2,281.31,333.63,8.13,8.64;2,55.44,345.59,234.00,8.64;2,55.44,357.54,234.00,8.64;2,55.44,369.50,209.76,8.64">In contrast, PARD <ref type="bibr" coords="2,118.89,345.59,64.39,8.64" target="#b1">(An et al., 2025)</ref> trains small autoregressive models to mimic diffusion-style parallel generation, and then perform speculative decoding for target LLMs.</s><s coords="2,268.30,369.50,22.79,8.64;2,55.44,381.45,234.35,8.64;2,55.44,393.41,234.00,8.64;2,55.44,405.36,174.59,8.64">However, the resulting small models lack the modeling capacity of the target LLMs, leading to limited acceptance lengths and a speedup ceiling of approximately 3×.</s></p><p><s coords="2,55.27,423.11,127.17,8.59">Is there truly "no free lunch"?</s><s coords="2,187.48,423.11,101.96,8.59;2,55.44,435.07,209.20,8.59">Can we build a diffusion drafter that is both lightweight and highly accurate?</s></p><p><s coords="2,55.44,453.18,234.00,8.64;2,55.44,465.14,234.00,8.64;2,55.44,477.09,193.21,8.64">In this paper, we introduce DFlash, a speculative decoding framework that uses a lightweight block diffusion model to achieve both fast and high-quality drafting.</s><s coords="2,255.74,477.09,34.05,8.64;2,55.44,488.66,167.72,9.03">Our key insight is simple: the target knows best.</s><s coords="2,226.60,489.05,63.20,8.64;2,55.44,501.00,234.00,8.64;2,55.44,512.96,234.00,8.64;2,55.44,524.91,28.97,8.64">As observed by <ref type="bibr" coords="2,55.44,501.00,85.79,8.64" target="#b29">Samragh et al. (2025)</ref>, large autoregressive LLMs' hidden features implicitly contain information about multiple future tokens.</s><s coords="2,90.18,524.91,200.50,8.64;2,55.44,536.87,234.00,8.64;2,55.44,548.82,74.59,8.64">DFlash utilizes these hidden features as context, conditioning the draft model to predict future blocks of tokens in parallel.</s><s coords="2,136.50,548.82,152.94,8.64;2,55.44,560.78,234.00,8.64;2,55.44,572.73,184.65,8.64">In effect, the draft model becomes a diffusion adapter that efficiently leverages the deep context features modeled by the large target model.</s><s coords="2,247.65,572.73,41.79,8.64;2,55.44,584.69,234.00,8.64;2,55.44,596.64,234.00,8.64;2,55.44,608.60,210.58,8.64">Instead of requiring a tiny draft model to reason from scratch, DFlash fuses the reasoning capabilities of the target model with the parallel generation speed of a small diffusion drafter.</s></p><p><s coords="2,54.97,626.53,234.46,8.64;2,55.44,638.49,235.65,8.64;2,55.44,650.44,220.16,8.64">We evaluate DFlash across a wide range of models and benchmarks, and demonstrate its practical benefits under realistic serving setups using SGLang <ref type="bibr" coords="2,196.61,650.44,74.79,8.64" target="#b36">(Zheng et al., 2024)</ref>.</s><s coords="2,278.59,650.44,10.85,8.64;2,55.44,662.01,234.00,9.03;2,55.44,674.35,62.66,8.64">As shown in Figure <ref type="figure" coords="2,123.43,662.40,3.80,8.64" target="#docling_picture_001" source="docling" subtype="body-reference" docling-image="picture_001.png" docling-page="2">1</ref>, DFlash achieves up to a 6.1× speedup on Qwen3-8B (</s></p><p><s coords="2,118.10,673.96,171.51,9.03;2,55.44,686.31,235.75,8.64">Yang et al., 2025), and is nearly 2.5× faster than the state-of-the-art EAGLE-3 across most benchmarks.</s><s coords="2,54.97,698.26,234.46,8.64;2,307.44,273.85,235.65,8.64;2,307.44,285.81,65.83,8.64">We believe DFlash represents a significant step forward in accelerating LLM inference and democratizing highperformance AI.</s><s coords="2,307.44,316.86,131.45,8.96">Conflict of Interest Disclosure.</s><s coords="2,448.85,317.25,92.60,8.64;2,307.44,329.21,194.54,8.64">The authors declare no financial conflicts of interest related to this work.</s><s coords="2,505.07,329.21,36.37,8.64;2,307.44,341.16,234.00,8.64;2,307.08,353.12,112.09,8.64">Research support and compute resources are acknowledged in the Acknowledgements section.</s></p><p><s coords="2,307.44,379.92,83.11,10.75;2,307.44,400.67,14.94,8.96">2. Related Work 2.1.</s><s coords="2,324.87,400.67,90.85,8.96;2,307.44,419.71,235.66,8.64;2,307.44,431.66,235.75,8.64">Speculative Decoding Speculative decoding accelerates LLM inference by mitigating the sequential bottleneck of autoregressive generation.</s><s coords="2,307.44,443.62,234.17,8.64;2,307.44,455.57,234.00,8.64;2,307.44,467.53,130.03,8.64">Early methods (Leviathan et al., 2023) employ a smaller draft model to propose token sequences that are verified in parallel by a larger target model.</s><s coords="2,440.56,467.53,101.54,8.64;2,307.44,479.48,234.00,8.64;2,307.44,491.44,235.65,8.64;2,307.44,503.39,114.67,8.64">Medusa (Cai et al., 2024) eliminates the external draft model by augmenting the base LLM with multiple prediction heads and using tree attention for parallel verification.</s><s coords="2,425.58,503.39,117.11,8.64;2,307.44,515.35,234.00,8.64;2,307.44,527.31,234.00,8.64;2,307.44,539.26,27.31,8.64">The EAGLE series (Li et al., 2025c; 2024; 2025b) further improves speculative decoding by exploiting feature-level context from the frozen target model.</s><s coords="2,337.85,539.26,203.59,8.64;2,307.44,551.22,234.00,8.64;2,307.44,563.17,234.00,8.64;2,307.44,575.13,61.42,8.64">EAGLE-1 predicts future hidden-state distributions to boost acceptance rates, EAGLE-2 introduces adaptive drafting trees, and EAGLE-3 refines training objectives to scale speedups.</s><s coords="2,307.44,593.06,235.65,8.64;2,307.44,605.01,235.24,8.64;2,307.44,616.97,93.82,8.64">Despite these advances, most existing methods rely on autoregressive drafting, which remains inherently sequential, limiting their speedups.</s><s coords="2,307.44,641.71,14.94,8.96">2.2.</s><s coords="2,324.87,641.71,117.35,8.96;2,307.44,660.75,235.65,8.64;2,307.44,672.71,234.00,8.64;2,307.44,684.66,73.08,8.64">Diffusion Language Models Diffusion large language models (dLLMs) offer an alternative to autoregressive generation by predicting masked tokens in parallel.</s><s coords="2,384.73,684.66,156.71,8.64;2,307.44,696.62,235.65,8.64;2,307.44,708.58,235.25,8.64;3,55.44,70.54,25.35,8.64">LLaDA (Nie et al., 2025) was the first to scale dLLMs to billions of parameters, achieving performance comparable to LLaMA-3.1-8B (Grattafiori et al., 2024).</s><s coords="3,83.89,70.54,205.56,8.64;3,55.44,82.49,235.74,8.64">However, fully parallel diffusion models suffer from fixed-length generation and lack efficient KV cache support.</s><s coords="3,55.44,94.45,234.00,8.64;3,55.44,106.40,234.00,8.64;3,55.44,118.36,165.87,8.64">Block diffusion models (Arriola et al., 2025) address these issues by denoising sequences block-by-block, blending parallelism with autoregressive structure.</s><s coords="3,224.43,118.36,65.00,8.64;3,55.44,130.31,234.00,8.64;3,55.44,142.27,234.00,8.64;3,55.44,154.22,234.00,8.64;3,55.44,166.18,191.66,8.64">Building on this idea, Fast-dLLM v2 (Wu et al., 2025) and SDAR (Cheng et al., 2025) adapt pre-trained autoregressive LLMs into block-diffusion variants, enabling parallel generation while preserving generation quality on specific tasks.</s><s coords="3,250.86,166.18,40.23,8.64;3,55.44,178.13,235.66,8.64;3,55.44,190.09,234.00,8.64;3,55.44,202.04,199.21,8.64">Nevertheless, existing dLLMs generally underperform state-of-theart autoregressive models and often require many denoising steps, which limits their practical inference speed.</s><s coords="3,55.44,226.79,14.94,8.96">2.3.</s><s coords="3,72.87,226.79,160.32,8.96;3,55.44,245.83,234.00,8.64;3,55.08,257.79,119.44,8.64">Diffusion-based Speculative Decoding Recent work explores using diffusion models as drafters within speculative decoding.</s><s coords="3,182.68,257.79,107.42,8.64;3,55.44,269.74,235.65,8.64;3,55.44,281.70,235.65,8.64;3,55.44,293.65,234.00,8.64;3,55.44,305.61,102.13,8.64">TiDAR (Liu et al., 2025) jointly trains diffusion and autoregressive objectives, enabling parallel "thinking" via diffusion and sequential "talking" via autoregressive decoding, though final generation quality is not yet lossless.</s><s coords="3,55.44,323.54,234.17,8.64;3,55.44,335.49,94.12,8.64">Other approaches repurpose autoregressive models for diffusion-style drafting.</s><s coords="3,152.68,335.49,136.76,8.64;3,55.44,347.45,235.65,8.64;3,55.44,359.40,235.25,8.64;3,55.08,371.36,186.62,8.64">Samragh et al. (2025) observe that autoregressive LLMs implicitly encode future-token information and train a LoRA adapter to enable parallel drafting, while retaining the base model for verification.</s><s coords="3,55.44,389.29,235.25,8.64;3,55.44,401.25,234.00,8.64;3,55.44,413.20,234.00,8.64;3,55.44,425.16,92.00,8.64">DiffuSpec (Li et al., 2025a) and SpecDiff-2 (Sandler et al., 2025) employ large pre-trained dLLMs as speculative drafters, with inference-time search or train-test alignment to improve acceptance.</s><s coords="3,150.52,425.16,138.92,8.64;3,55.44,437.11,234.00,8.64;3,55.44,449.07,127.32,8.64">However, these approaches rely on massive drafters (e.g., 7B parameters), incurring substantial memory and latency overhead.</s><s coords="3,188.46,449.07,100.98,8.64;3,55.44,461.02,234.00,8.64;3,55.44,472.98,201.31,8.64">While they achieve long acceptance lengths, the high drafting cost often offsets the practical speedups in real-world serving scenarios.</s></p></div>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head n="3.">Preliminaries</head><p><s coords="3,55.13,520.92,235.96,8.64;3,55.44,532.87,234.00,8.64;3,55.44,544.83,178.79,8.64">This section formalizes the speedup mechanism of speculative decoding and clarifies the efficiency trade-offs between autoregressive and diffusion-based drafting.</s><s coords="3,238.13,544.83,51.31,8.64;3,55.44,556.78,234.00,8.64;3,55.44,568.74,235.65,8.64">Our analysis highlights why diffusion drafters are uniquely positioned to achieve both low drafting latency and high acceptance rates.</s></p></div>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head n="3.1.">Speculative Decoding Speedup</head><p><s coords="3,55.44,612.52,234.00,8.64;3,55.44,624.16,156.60,9.65">Speculative decoding accelerates inference of a target model M t using a smaller draft model M d .</s><s coords="3,218.13,624.48,71.32,8.64;3,55.44,636.11,234.00,8.96;3,55.44,648.39,122.12,8.64">In each decoding cycle, the draft model proposes γ tokens, which are verified in parallel by the target model.</s></p><p><s coords="3,55.44,666.32,234.00,8.64;3,55.44,678.28,37.76,8.64">Following <ref type="bibr" coords="3,99.44,666.32,95.60,8.64" target="#b28">Sadhukhan et al. (2025)</ref>, the average per-token latency is</s></p><formula xml:id="formula_0" coords="3,132.56,699.51,157.54,22.46">L = T draft + T verify τ ,<label>(1)</label></formula><p><s coords="3,307.08,70.22,234.10,9.81;3,307.44,82.17,234.00,8.96;3,307.44,94.45,234.00,8.64;3,307.44,106.40,138.38,8.64">where T draft is the time spent generating draft tokens, T verify is the cost of verification, and τ ∈ [1, γ + 1] is the expected number of accepted tokens per cycle, including the bonus token produced by the target model.</s><s coords="3,448.74,106.08,94.36,9.81;3,307.44,118.04,234.00,9.65;3,307.44,129.99,65.01,9.81">Let L target denote the autoregressive per-token latency of M t ; the resulting speedup is η = L target /L.</s></p><p><s coords="3,307.13,148.25,235.96,8.64;3,307.44,160.20,234.00,8.64;3,307.44,171.84,177.95,9.81">This expression makes the trade-off explicit: speedup improves either by increasing the expected acceptance length τ or by reducing the drafting overhead T draft .</s></p></div>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head n="3.2.">Autoregressive vs. Diffusion Drafting</head><p><s coords="3,307.08,215.55,236.01,9.03;3,307.44,227.90,88.26,8.64">Autoregressive drafters generate tokens sequentially, incurring a drafting cost</s></p><formula xml:id="formula_1" coords="3,392.55,247.98,149.55,9.81">T draft = γ • t step ,<label>(2)</label></formula><p><s coords="3,307.08,268.38,197.45,9.81">where t step is the latency of a single forward pass.</s><s coords="3,507.62,268.70,33.82,8.64;3,307.44,280.34,235.74,8.96">Drafting costs therefore grow linearly with the speculation budget γ.</s></p><p><s coords="3,307.13,298.59,234.31,8.64;3,307.44,310.54,234.00,8.64;3,307.44,322.50,132.37,8.64">To keep latency manageable, autoregressive drafters are constrained to very shallow architectures (e.g., a single transformer layer in EAGLE-3).</s><s coords="3,444.88,322.50,96.56,8.64;3,307.44,334.14,235.25,8.96;3,307.44,346.09,234.00,8.96;3,307.44,358.36,35.75,8.64">This severely limits the draft quality: while increasing γ increases drafting cost, acceptance length τ quickly saturates due to limited model capacity.</s><s coords="3,349.17,358.36,192.26,8.64;3,307.44,370.32,39.01,8.64">In practice, this imbalance restricts achievable speedups.</s></p><p><s coords="3,307.44,387.86,234.00,9.03;3,307.44,400.21,115.01,8.64">Diffusion drafters generate all γ tokens in parallel within a single forward pass, yielding</s></p><formula xml:id="formula_2" coords="3,394.17,420.29,147.94,9.81">T draft = t parallel ,<label>(3)</label></formula><p><s coords="3,307.08,440.69,211.04,9.81">where t parallel denotes the latency of block generation.</s><s coords="3,521.20,441.01,21.89,8.64;3,307.44,452.97,235.65,8.64;3,307.44,464.60,234.00,9.81;3,307.44,476.56,153.50,9.81">Modern GPUs execute such parallel operations far more efficiently than multiple sequential passes, making t parallel ≪ γ • t step for models of comparable size.</s><s coords="3,464.03,476.88,77.65,8.64;3,307.44,488.51,187.03,9.81">For moderate block sizes, T draft is therefore largely insensitive to γ.</s></p><p><s coords="3,362.31,596.24,5.00,12.51;3,436.68,596.24,5.00,12.51;3,508.55,596.24,10.01,12.51;3,391.18,608.57,96.03,12.51;3,325.74,586.01,5.00,12.51;3,320.74,555.56,10.01,12.51;3,320.74,525.11,10.01,12.51;3,305.18,545.96,12.51,31.52;3,305.18,525.47,12.51,17.99;3,367.34,514.97,33.79,11.12;3,367.34,526.44,37.34,11.12;3,443.12,514.97,37.34,11.12;3,443.12,526.44,37.34,11.12;3,307.13,660.75,236.05,8.64">4 8 16 Number of Draft Tokens 0 10 20 Latency (ms) EAGLE-3 DFlash (1) DFlash (3) DFlash (5) This parallelism fundamentally changes the design space.</s><s coords="3,307.44,672.71,234.17,8.64;3,307.44,684.49,235.74,8.82;3,307.44,696.44,235.74,8.82">Because drafting cost no longer scales with the number of generated tokens, diffusion drafters can afford deeper, more expressive architectures without sacrificing latency.</s><s coords="3,307.13,708.58,234.66,8.64">This increased capacity substantially improves draft quality</s></p><p><s coords="4,171.17,246.02,97.52,7.18;4,297.94,246.02,69.67,7.18;4,392.99,245.56,39.35,7.18;4,99.52,98.44,42.90,7.18;4,88.55,71.72,59.49,6.89;4,95.42,141.46,8.68,6.89;4,87.10,150.33,25.29,6.89;4,87.84,159.20,25.29,6.89;4,87.84,168.07,25.29,6.89;4,253.42,118.30,7.18,42.19;4,253.42,162.19,7.18,30.59;4,289.41,149.19,7.18,14.40;4,215.96,89.82,29.30,6.61;4,286.21,93.50,45.83,7.90;4,369.10,135.12,7.18,16.75;4,369.10,153.47,7.18,18.06;4,369.10,173.05,7.18,4.08">Fused Target Context Feature Target Decode Token Mask Token Target Model "Diffusion is good" for &lt;mask&gt; &lt;mask&gt; &lt;mask&gt; Bidirectional Attention MLP KV Cache Draft Layer 1 Draft Layer 2</s></p><p><s coords="4,402.47,151.10,15.89,11.92;4,442.27,130.38,7.18,20.60;4,442.27,152.55,7.18,9.90;4,442.27,164.02,7.18,17.87;4,487.65,141.46,8.68,6.89;4,473.64,150.33,36.73,6.89;4,477.32,159.20,29.31,6.89;4,482.31,168.07,19.34,6.89;4,137.57,126.25,7.18,20.60;4,137.57,148.42,7.18,37.62;4,55.44,314.56,94.34,8.64">• • • Target LM Head for speculative decoding &lt;eos&gt; Target Embedding and acceptance length.</s><s coords="4,156.14,314.56,133.29,8.64;4,55.44,326.52,235.65,8.64;4,55.44,338.47,235.66,8.64;4,55.44,350.43,234.00,8.64;4,55.44,362.38,216.77,8.64">Empirically, a five-layer DFlash draft model generating 16 tokens achieves both lower latency (Figure <ref type="figure" coords="4,110.14,338.47,4.07,8.64" target="#docling_picture_002" source="docling" subtype="body-reference" docling-image="picture_002.png" docling-page="3">3</ref>) and higher acceptance length than EAGLE-3 generating 8 tokens, placing DFlash on a more favorable Pareto frontier between draft quality and drafting cost.</s></p></div>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head n="4.">Method</head></div>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head n="4.1.">Inference</head><p><s coords="4,55.13,428.97,234.31,8.64;4,55.44,440.93,234.36,8.64;4,55.44,452.88,234.35,8.64;4,55.44,464.84,124.54,8.64">The system design of DFlash is illustrated in Figure <ref type="figure" coords="4,269.65,428.97,3.81,8.64" target="#docling_picture_003" source="docling" subtype="body-reference" docling-image="picture_003.png" docling-page="4">2</ref>. In this section, we explain the key design choices that allow DFlash to achieve high draft acceptance length using a very small and efficient draft model.</s><s coords="4,55.08,494.73,234.35,8.64;4,55.44,506.68,234.00,8.64;4,55.44,518.64,86.22,8.64"><ref type="bibr" coords="4,55.08,494.73,63.25,8.64" target="#b1">An et al. (2025)</ref> naively applied a small diffusion model as a speculative drafter, which leads to poor acceptance length and limited speedups.</s><s coords="4,144.76,518.64,144.85,8.64;4,55.44,530.41,234.00,8.82;4,55.44,542.55,235.75,8.64">To validate this, we train a five-layer block diffusion draft model without any conditioning from the target model and evaluate it on several math benchmarks.</s><s coords="4,55.08,554.50,234.35,8.64;4,55.44,566.14,144.21,8.96">As the results shown in the Table <ref type="table" coords="4,187.47,554.50,8.17,8.64" target="#docling_table_010" source="docling" subtype="body-reference" docling-image="table_010.png" docling-page="12">10</ref>, the resulting speedups are modest, typically around 2-3×.</s><s coords="4,203.32,566.46,86.12,8.64;4,55.44,578.41,234.00,8.64;4,55.44,590.37,234.00,8.64;4,55.44,602.14,232.58,8.82">This limitation stems from the lack of rich contextual guidance: without access to the internal representations of the target model, the diffusion drafter must effectively predict future tokens from scratch.</s></p></div>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head>Context features from the target model. Prior work like</head><p><s coords="4,55.44,620.26,235.65,8.64;4,55.44,632.21,235.65,8.64;4,55.44,644.17,134.85,8.64">In contrast, the hidden representations of large autoregressive target models encode substantially more information than token-level logits.</s><s coords="4,204.67,644.17,86.43,8.64;4,55.44,656.12,235.25,8.64;4,55.44,668.08,234.00,8.64;4,55.44,680.03,235.74,8.64">These features capture long-range dependencies and task-specific semantics, and-crucially-implicitly encode information about future token predictions, as also observed by <ref type="bibr" coords="4,204.86,680.03,82.26,8.64" target="#b29">Samragh et al. (2025)</ref>.</s></p><p><s coords="4,55.44,697.96,234.00,8.64;4,307.44,314.56,235.74,8.64">In DFlash, given an input prompt, the target model first performs a standard prefill pass to generate the first token.</s><s coords="4,307.44,326.52,234.00,8.64;4,307.44,338.47,235.75,8.64">During this pass, we extract hidden representations from a fixed set of layers uniformly sampled from shallow to deep.</s><s coords="4,307.13,350.43,234.31,8.64;4,307.44,362.38,234.00,8.64;4,307.44,374.16,234.00,8.82;4,307.44,386.29,103.49,8.64">These hidden states are concatenated and passed through a lightweight projection layer to fuse cross-layer information into a compact target context feature, which is then used to condition the draft model.</s></p><p><s coords="4,307.44,403.84,235.65,8.96;4,307.44,415.79,15.94,8.96">Conditioning via KV injection enables acceptance scaling.</s><s coords="4,334.45,416.18,206.99,8.64;4,307.44,428.14,234.00,8.64;4,307.44,440.09,234.00,8.64;4,307.44,452.05,155.62,8.64">Existing methods such as EAGLE-3 also leverage hidden features from the target model, but they fuse these features with the draft model's token embeddings and feed them only as inputs to the draft model.</s><s coords="4,466.15,452.05,75.29,8.64;4,307.44,464.00,234.00,8.64;4,307.44,475.96,234.00,8.64;4,307.44,487.91,197.81,8.64">As the draft model depth increases, the information from target model becomes more and more diluted, resulting in diminishing gains in acceptance length when adding more draft layers.</s><s coords="4,307.44,505.84,197.48,8.64">DFlash adopts a fundamentally different strategy.</s><s coords="4,508.05,505.84,33.39,8.64;4,307.44,517.80,234.00,8.64;4,307.44,529.75,234.00,8.64;4,307.44,541.53,156.50,8.82">We treat the fused target context feature as persistent contextual information and directly inject it into the Key and Value projections of every draft model layer.</s><s coords="4,468.04,541.71,75.06,8.64;4,307.44,553.67,234.00,8.64;4,307.44,565.62,103.76,8.64">The projected features are stored in the draft model's KV cache and reused across drafting iterations.</s><s coords="4,415.57,565.62,125.86,8.64;4,307.44,577.58,182.20,8.64">We provide more details about the KV injection mechanism in Section A.3.</s><s coords="4,493.94,577.58,47.50,8.64;4,307.44,589.53,234.00,8.64;4,307.44,601.49,234.35,8.64;4,307.08,613.44,123.45,8.64">This design provides strong and consistent conditioning throughout the draft model, enabling acceptance length to scale effectively with the number of draft layers.</s><s coords="4,433.60,613.44,107.85,8.64;4,307.44,625.40,112.63,8.64">We analyze this behavior in more detail in Section 5.5.2.</s></p></div>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head>Parallel diffusion drafting.</head><p><s coords="4,440.90,643.33,100.71,8.64;4,307.44,655.28,182.71,8.64">Another key contributor to DFlash's speed is its low drafting latency.</s><s coords="4,494.71,655.28,48.38,8.64;4,307.44,667.24,234.00,8.64;4,307.44,679.19,235.65,8.64;4,307.44,691.15,186.84,8.64">Autoregressive draft models must perform multiple sequential forward passes to generate draft tokens or trees, which limits parallelism and leads to inefficient GPU utilization.</s><s coords="4,497.37,691.15,45.32,8.64;4,307.44,703.10,234.00,8.64">In contrast, DFlash predicts the next token block using a block-level</s></p><p><s coords="5,87.05,240.26,49.44,4.70;5,151.68,240.26,67.80,4.70;5,234.51,240.06,32.18,4.70;5,63.68,70.66,50.90,6.02;5,199.48,70.66,34.74,6.02;5,58.42,223.27,62.76,4.51;5,131.17,146.42,9.46,10.34;5,151.72,223.07,134.46,4.91;5,54.89,258.12,136.51,8.06">Target Context Feature Mask Token Clean Token Invisible Token From Target Model Mask Blocks p1 p2 p3 p4 r1 r2 ••• r1 &lt;m&gt; &lt;m&gt; &lt;m&gt; r2 &lt;m&gt; &lt;m&gt; &lt;m&gt; r3 &lt;m&gt; &lt;m&gt; &lt;m&gt; Figure 4. DFlash training attention.</s><s coords="5,194.18,258.46,95.26,7.77;5,55.44,268.43,195.65,7.77">The target model provides context features (blue) that condition the draft model.</s><s coords="5,254.10,268.43,35.34,7.77;5,55.44,278.10,235.57,8.06">The input consists of clean prompt tokens p and clean response tokens r.</s><s coords="5,55.02,288.35,235.91,7.77;5,55.44,298.03,234.60,8.06;5,55.44,308.28,134.88,7.77">Within each masked block, a subset of clean response tokens (yellow) is randomly sampled as anchors, while mask tokens m (green) mark positions for parallel prediction.</s><s coords="5,193.13,308.28,97.81,7.77;5,55.44,318.24,234.00,7.77;5,55.44,328.20,203.66,7.77">Invisible tokens (white) denote the attention mask, which enforces causal consistency and prevents inter-block information leakage during training.</s><s coords="5,55.44,371.89,71.27,8.64">diffusion process.</s><s coords="5,129.81,371.89,159.63,8.64;5,55.44,383.84,178.25,8.64">All masked positions within a block are decoded in parallel in a single forward pass.</s><s coords="5,236.77,383.84,52.67,8.64;5,55.44,395.80,234.00,8.64;5,55.44,407.75,235.65,8.64;5,55.44,419.71,234.17,8.64;5,55.44,431.66,52.57,8.64">Compared to autoregressive drafting, this block-wise parallel generation substantially reduces drafting latency and achieves significantly higher hardware utilization, even when using deeper draft models.</s><s coords="5,55.44,449.60,234.00,8.64;5,55.08,461.55,235.60,8.64;5,55.44,473.51,234.00,8.64;5,55.44,485.46,64.50,8.64">Overall, DFlash combines diffusion-based parallel drafting with tightly coupled conditioning from the target model, enabling high-quality drafting with substantially reduced drafting latency.</s><s coords="5,55.44,510.21,14.94,8.96">4.2.</s><s coords="5,72.87,510.21,36.91,8.96;5,55.44,529.25,235.65,8.64;5,55.44,541.20,234.00,8.64;5,55.44,553.16,52.73,8.64">Training DFlash draft models are trained to align block-level diffusion predictions with the outputs of a frozen autoregressive target model.</s><s coords="5,111.25,553.16,178.44,8.64;5,55.44,565.11,234.00,8.64;5,55.44,577.07,235.65,8.64;5,55.44,589.02,234.00,8.64;5,55.44,600.98,75.62,8.64">Rather than directly adopting standard block diffusion training (Arriola et al., 2025), we introduce several key modifications that improve training efficiency, scalability, and alignment with the inference-time speculative decoding behavior.</s></p><p><s coords="5,55.44,618.52,58.40,8.96">KV injection.</s><s coords="5,121.83,618.91,167.61,8.64;5,55.44,630.87,234.00,8.64;5,55.44,642.82,234.00,8.64;5,55.44,654.78,211.60,8.64">Following the inference pipeline, given a sequence consisting of a prompt and its response, we first pass the entire clean sequence through the target model to extract and fuse the hidden features for all tokens.</s><s coords="5,273.64,654.78,15.80,8.64;5,55.44,666.73,234.35,8.64;5,55.44,678.69,190.65,8.64">The hidden features are then injected into the draft model as Key and Value projections, as illustrated in Figure <ref type="figure" coords="5,238.62,678.69,3.74,8.64" target="#docling_picture_004" source="docling" subtype="body-reference" docling-image="picture_004.png" docling-page="5">4</ref>.</s></p><p><s coords="5,55.44,696.23,157.92,8.96">Random sampling of masked blocks.</s><s coords="5,219.55,696.62,70.14,8.64;5,55.44,708.58,234.00,8.64;5,307.44,70.54,235.24,8.64;5,307.08,82.49,211.49,8.64">In standard block diffusion training, the response is uniformly divided into blocks and random positions within each block are masked, with the model trained to denoise the masked tokens.</s></p><p><s coords="5,307.44,100.43,235.65,8.64;5,307.44,112.38,86.23,8.64">DFlash instead tailors block construction to the speculative decoding setting.</s><s coords="5,396.75,112.20,144.69,8.82;5,307.44,124.34,234.00,8.64;5,307.44,136.29,159.57,8.64">We randomly sample anchor tokens from the response, use each anchor as the first position of a block, and mask the remaining positions.</s><s coords="5,470.03,136.29,71.41,8.64;5,307.44,147.93,235.75,8.96">The draft model is trained to predict the next block size -1 tokens in parallel.</s><s coords="5,307.13,160.20,234.31,8.64;5,307.44,172.16,234.35,8.64;5,307.44,184.11,235.66,8.64;5,307.44,196.07,56.94,8.64">This directly matches inference-time behavior, where the draft model always conditions on a clean token produced by the target model (i.e., the bonus token from the previous verification step).</s><s coords="5,367.46,196.07,173.97,8.64;5,307.44,208.02,235.66,8.64;5,307.44,219.98,145.47,8.64">Randomizing anchor positions also exposes the draft model to more diverse target context features, improving data efficiency and coverage.</s><s coords="5,455.96,219.98,86.73,8.64;5,307.44,231.93,234.00,8.64;5,307.44,243.89,52.01,8.64">As shown in Table <ref type="table" coords="5,530.48,219.98,8.14,8.64" target="#docling_table_013" source="docling" subtype="body-reference" docling-image="table_013.png" docling-page="13">13</ref>, this strategy substantially improves both acceptance length and speedup.</s></p><p><s coords="5,307.44,261.82,234.00,8.64;5,307.44,273.78,234.25,8.64;5,307.44,285.73,234.00,8.64;5,307.44,297.69,234.00,8.64;5,307.44,309.64,234.00,8.64;5,307.44,321.60,46.32,8.64">During training, all blocks are concatenated into a single sequence and processed jointly using a sparse attention mask as shown in Figure <ref type="figure" coords="5,385.79,285.73,3.77,8.64" target="#docling_picture_004" source="docling" subtype="body-reference" docling-image="picture_004.png" docling-page="5">4</ref>. Tokens attend bidirectionally within the same block and to the corresponding injected target context features, while attention across different blocks is disallowed.</s><s coords="5,359.20,321.60,182.23,8.64;5,307.44,333.55,234.00,8.64;5,307.44,345.51,181.94,8.64">This design enables multiple draft blocks to be trained efficiently within a single forward and backward pass using Flex Attention <ref type="bibr" coords="5,411.35,345.51,73.74,8.64" target="#b12">(Dong et al., 2024)</ref>.</s><s coords="5,307.44,464.67,167.50,8.96">Loss weighting for faster convergence.</s><s coords="5,484.58,465.06,56.86,8.64;5,307.44,476.83,136.35,8.82">In speculative decoding, not all tokens are equal.</s><s coords="5,446.87,477.01,94.57,8.64;5,307.08,488.97,213.22,8.64">Errors at early positions within a draft block invalidate all subsequent tokens.</s><s coords="5,523.39,488.97,18.05,8.64;5,307.44,500.92,234.17,8.64;5,307.44,512.88,73.09,8.64">This makes early predictions disproportionately important for acceptance length.</s><s coords="5,383.62,512.88,157.82,8.64;5,307.44,524.83,234.00,8.64;5,307.44,536.79,61.99,8.64">We reflect this asymmetry by weighting the cross-entropy loss to emphasize earlier token positions during training.</s></p><p><s coords="5,307.44,554.40,234.00,8.96;5,307.44,566.68,158.67,8.64">Specifically, for a token at position k within a block, we apply an exponentially decaying weight</s></p><formula xml:id="formula_3" coords="5,378.23,585.91,163.88,22.31">w k = exp - k -1 γ ,<label>(4)</label></formula><p><s coords="5,307.08,618.59,127.90,8.96">where γ controls the decay rate.</s><s coords="5,438.10,618.91,103.34,8.64;5,307.44,630.87,234.00,8.64;5,307.44,642.82,235.75,8.64">This weighting prioritizes early positions, accelerating convergence and yielding a higher acceptance length than uniform weighting (Figure <ref type="figure" coords="5,532.61,642.82,3.52,8.64" target="#docling_picture_005" source="docling" subtype="body-reference" docling-image="picture_005.png" docling-page="13">5</ref>).</s></p></div>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head>Shared embedding and LM head.</head><p><s coords="5,469.81,660.75,73.29,8.64;5,307.44,672.71,234.00,8.64;5,307.44,684.66,234.00,8.64;5,307.44,696.62,150.62,8.64">To improve training efficiency, the draft model shares the token embedding layer and language modeling head with the target model and keeps them frozen during training.</s><s coords="5,461.10,696.62,82.00,8.64;5,307.44,708.58,104.47,8.64">Only the draft Transformer layers are updated.</s><s coords="5,415.00,708.58,126.61,8.64;6,55.44,475.00,234.00,8.64;6,55.44,486.95,235.66,8.64;6,55.44,498.91,182.92,8.64">This design reduces the number  For each task, we assess the performance of the draft models using average acceptance length (τ ) and end-to-end decoding speedup over the autoregressive baseline.</s><s coords="6,241.46,498.91,47.97,8.64;6,55.44,510.86,234.00,8.64;6,55.44,522.82,37.91,8.64">We conduct all experiments on NVIDIA H200 GPUs unless otherwise specified.</s></p></div>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head n="5.">Experiments</head></div>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head>Datasets</head></div>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head n="5.1.">Instruct Models</head><p><s coords="6,307.44,458.89,234.00,8.64;6,307.44,470.84,234.00,8.64;6,307.13,482.80,94.25,8.64">In this section, we evaluate DFlash against EAGLE-3 on Qwen3 models with thinking mode disabled, using the Transformers backend.</s><s coords="6,407.66,482.80,133.78,8.64;6,307.44,494.75,234.25,8.64;6,307.44,506.71,234.00,8.64;6,307.44,518.66,235.65,8.64;6,307.44,530.62,162.75,8.64">For EAGLE-3, we consider two settings: a tree size of 16, which matches DFlash with block size 16 for a fair drafting-budget comparison, and a tree size of 60, as used in the EAGLE-3 paper to maximize acceptance length with higher verification cost.</s><s coords="6,473.30,530.62,68.14,8.64;6,307.44,542.57,211.96,8.64">In both cases, the draft steps and top-k are set to 7 and 10, respectively.</s></p><p><s coords="6,307.08,560.51,234.36,8.64;6,307.44,572.46,150.76,8.64">As shown in Table <ref type="table" coords="6,392.53,560.51,3.81,8.64" target="#docling_table_001" source="docling" subtype="body-reference" docling-image="table_001.png" docling-page="6">1</ref>, DFlash consistently outperforms EAGLE-3 across all tasks and settings.</s><s coords="6,461.18,572.46,81.91,8.64;6,307.44,584.42,234.00,8.64;6,307.44,596.37,234.00,8.64;6,307.44,608.33,183.75,8.64">Under greedy decoding (temperature = 0), DFlash achieves an average speedup of 4.9× over the autoregressive baseline, corresponding to a 2.4× improvement over EAGLE-3 (16).</s><s coords="6,496.01,608.33,47.08,8.64;6,307.44,620.28,234.00,8.64;6,307.09,632.24,234.52,8.64;6,307.44,644.19,43.17,8.64">Under nongreedy sampling (temperature = 1), DFlash maintains a 4.1× speedup over baseline and a 2.2× improvement over EAGLE-3.</s><s coords="6,353.74,644.19,187.71,8.64;6,307.44,656.15,235.66,8.64;6,307.44,668.10,179.51,8.64">Notably, DFlash also surpasses EAGLE-3 with tree size 60, achieving higher acceptance length while incurring substantially lower verification overhead.</s><s coords="6,490.08,668.10,51.36,8.64;6,307.44,680.06,235.65,8.64;6,307.44,692.01,100.72,8.64">These results demonstrate the effectiveness and efficiency of diffusionbased drafting in DFlash.</s></p></div>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head n="5.2.">Reasoning Models</head><p><s coords="7,55.44,89.19,234.00,8.64;7,55.44,101.15,172.59,8.64">In this section, we evaluate DFlash for Qwen3 models with thinking mode enabled using Transformers.</s><s coords="7,231.15,101.15,59.95,8.64;7,55.44,113.10,235.75,8.64">The draft models are trained on target-model outputs with reasoning traces.</s></p><p><s coords="7,55.08,131.03,234.36,8.64;7,55.44,142.99,234.17,8.64;7,55.44,154.94,48.77,8.64">As shown in Table <ref type="table" coords="7,130.53,131.03,3.68,8.64" target="#docling_table_002" source="docling" subtype="body-reference" docling-image="table_002.png" docling-page="7">2</ref>, DFlash maintains the high acceptance length, achieving speedups of roughly 4.5× and 3.9× over the baseline.</s><s coords="7,107.26,154.94,182.35,8.64;7,55.44,166.90,234.17,8.64;7,55.44,178.85,107.64,8.64">This efficiency gain is particularly valuable for the practical deployment of reasoning models, given their prolonged generation time.</s><s coords="7,307.44,70.54,234.00,8.64;7,307.44,82.49,235.65,8.64;7,307.44,94.45,235.65,8.64;7,307.44,106.40,33.58,8.64">In this section, we evaluate the performance of DFlash on the popular open-source inference framework SGLang using Qwen3-4B, Qwen3-8B, and Qwen3-Coder-30B-A3B-Instruct.</s><s coords="7,344.78,106.40,196.65,8.64;7,307.44,118.36,198.79,8.64">All experiments are conducted on a single B200 GPU with the FlashAttention-4 (FA4) backend.</s><s coords="7,513.07,118.36,30.03,8.64;7,307.44,130.31,234.00,8.64;7,307.44,142.27,46.22,8.64">We enable Spec-v2 scheduling overlap to maximize achievable throughput.</s></p><p><s coords="7,307.08,160.20,234.36,8.64;7,307.44,172.16,234.00,8.64;7,307.44,184.11,235.65,8.64;7,307.44,196.07,13.89,8.64">As shown in Table <ref type="table" coords="7,381.07,160.20,3.66,8.64" target="#docling_table_003" source="docling" subtype="body-reference" docling-image="table_003.png" docling-page="7">3</ref>, DFlash consistently provides speedups across all three models over concurrency levels ranging from 1 to 32, achieving up to a 5.1× speedup on Qwen3-8B.</s><s coords="7,323.83,196.07,217.61,8.64;7,307.44,208.02,234.35,8.64;7,307.44,219.98,79.40,8.64">These results demonstrate the practical value of DFlash in real-world serving scenarios, where it can substantially reduce serving cost.</s></p><p><s coords="7,306.97,237.91,236.12,8.64;7,307.44,249.87,212.96,8.64">We report additional DFlash speedup results for more models and for vLLM <ref type="bibr" coords="7,380.49,249.87,77.65,8.64" target="#b16">(Kwon et al., 2023)</ref> in Section A.4.</s></p></div>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head n="5.4.">Long Context Adaptation</head><p><s coords="7,307.44,293.65,234.00,8.64;7,307.44,305.61,234.00,8.64;7,307.44,317.56,83.54,8.64">In this section, we show that the base DFLash draft models trained on 4K context can adapt to longer context with minimal fine-tuning.</s><s coords="7,394.16,317.56,121.23,8.64">We fine-tune the base Qwen3.</s></p><p><s coords="7,515.39,317.56,26.04,8.64;7,307.44,329.52,234.00,8.64;7,307.44,341.47,234.00,8.64;7,307.44,353.43,209.88,8.64">5-27B draft model with 1.6K samples from LongAlign-10K (Bai et al., 2024a) for 3 epochs and test the performance on several datasets from LongBench (Bai et al., 2024b).</s><s coords="7,307.08,545.24,234.35,8.64;7,307.44,557.19,234.00,8.64;7,307.44,569.15,235.74,8.64">As shown in Table <ref type="table" coords="7,382.84,545.24,3.70,8.64" target="#docling_table_004" source="docling" subtype="body-reference" docling-image="table_004.png" docling-page="7">4</ref>, the base DFlash draft model degrades as context length grows beyond 4K, while the fine-tuned model maintains or even improves the acceptance length.</s><s coords="7,307.13,581.10,234.30,8.64;7,307.44,593.06,234.00,8.64;7,307.44,605.01,213.97,8.64">This demonstrates that the extracted target features remain representative at long contexts and the draft model can learn the longer-range patterns with lightweight adaptation.</s></p></div>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head n="5.5.">Ablation Study</head><p><s coords="7,307.44,648.80,234.00,8.64;7,307.44,660.75,216.77,8.64">In this section, we ablate the impact of training data and several key design choices of the DFlash draft model.</s><s coords="7,527.33,660.75,15.77,8.64;7,307.44,672.71,234.00,8.64;7,306.69,684.66,236.49,8.64">Unless otherwise specified, all ablation models are trained on 100K samples randomly drawn from the full data mixture.</s><s coords="7,307.08,696.62,234.36,8.64;7,307.44,708.58,211.29,8.64">All experiments are conducted on a single H200 GPU with greedy decoding, except those evaluated on SGLang.</s><s coords="8,55.44,495.14,200.08,8.64">Evaluations are performed on a single B200 GPU.</s></p></div>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head n="5.5.1.">TRAINING DATA</head><p><s coords="8,55.08,513.07,234.36,8.64;8,55.44,525.03,235.65,8.64;8,55.44,536.98,104.28,8.64">As shown in Table <ref type="table" coords="8,140.53,513.07,3.81,8.64" target="#docling_table_005" source="docling" subtype="body-reference" docling-image="table_005.png" docling-page="8">5</ref>, DFlash consistently outperforms EAGLE-3 across all tasks, concurrency levels, and EAGLE-3 tree-size configurations.</s><s coords="8,162.80,536.98,126.81,8.64;8,55.44,548.94,235.65,8.64;8,55.44,560.89,235.65,8.64;8,55.44,572.85,147.50,8.64">This performance gap holds for math, code, and chat benchmarks, demonstrating the robustness and efficiency advantages of DFlash over autoregressive tree-based speculative decoding.</s><s coords="8,307.44,70.54,234.00,8.64;8,307.44,82.49,176.56,8.64">One advantage of DFlash is that acceptance length scales effectively with the depth of the draft model.</s><s coords="8,487.11,82.49,54.33,8.64;8,307.44,94.45,235.65,8.64;8,307.44,106.40,12.62,8.64">However, this comes with a trade-off between drafting cost and draft quality.</s><s coords="8,323.76,106.40,217.68,8.64;8,307.44,118.36,235.65,8.64;8,307.44,130.31,46.97,8.64">Deeper draft models are more expressive and achieve higher acceptance lengths, but they also incur higher drafting latency.</s><s coords="8,358.71,130.31,184.39,8.64;8,307.44,142.27,138.50,8.64">As a result, the optimal number of layers depends on the deployment setting.</s><s coords="8,452.56,142.27,90.13,8.64;8,307.08,154.22,234.36,8.64;8,307.44,166.18,234.00,8.64;8,307.44,178.13,226.78,8.64">As shown in Table <ref type="table" coords="8,535.07,142.27,3.81,8.64" target="#docling_table_006" source="docling" subtype="body-reference" docling-image="table_006.png" docling-page="8">6</ref>, while the 8-layer draft model achieves longer acceptance lengths, the 5-layer model attains higher overall speedup due to a better balance between drafting cost and quality.</s><s coords="8,307.13,326.37,235.96,8.64;8,307.44,338.32,152.63,8.64">The number of target hidden features affects both acceptance length and end-to-end speedup.</s><s coords="8,464.14,338.32,77.30,8.64;8,307.44,350.28,235.66,8.64;8,307.44,362.23,177.22,8.64">Extracting features from more target layers provides richer semantic and futuretoken information, improving draft quality.</s><s coords="8,489.68,362.23,51.75,8.64;8,307.13,374.19,234.66,8.64;8,307.44,386.14,101.05,8.64">As shown in Table <ref type="table" coords="8,332.31,374.19,3.81,8.64" target="#docling_table_007" source="docling" subtype="body-reference" docling-image="table_007.png" docling-page="8">7</ref>, conditioning on five hidden features consistently outperforms using three.</s><s coords="8,413.87,386.14,127.57,8.64;8,307.44,398.10,234.00,8.64;8,307.44,410.05,235.66,8.64;8,307.44,422.01,98.88,8.64">However, this benefit comes at higher training cost: in offline training, the storage required to cache target hidden states increases linearly with the number of extracted features.</s><s coords="9,55.13,595.00,235.96,8.64;9,55.44,606.96,42.47,8.64">The results show that KV injection is more effective than input fusion.</s><s coords="9,101.01,606.96,188.43,8.64;9,55.44,618.91,235.74,8.64">In autoregressive drafting, DFlash-AR achieves higher acceptance length than EAGLE-3-5L on all tasks.</s><s coords="9,55.44,630.87,234.00,8.64;9,55.44,642.82,234.00,8.64;9,55.44,654.78,48.53,8.64">In block-diffusion drafting, DFlash with KV injection also improves acceptance length over DFlash with input fusion on all tasks.</s><s coords="9,107.61,654.78,182.00,8.64;9,55.44,666.73,234.00,8.64;9,55.44,678.69,185.76,8.64">This suggests that exposing every draft layer to target features through KV entries is more effective than injecting target features only at the input layer.</s></p></div>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head n="5.5.2.">NUMBER OF DRAFT LAYERS</head></div>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head n="5.5.3.">NUMBER OF TARGET HIDDEN FEATURES</head></div>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head n="5.5.4.">TRAINING-INFERENCE TIME BLOCK SIZE</head><p><s coords="9,55.44,696.62,235.65,8.64;9,55.44,708.58,235.65,8.64;9,307.44,70.54,158.32,8.64">DFlash achieves acceptance length comparable to EAGLE-3-5L, but obtains much higher speedup because block dif-fusion drafts multiple tokens in parallel.</s><s coords="9,468.88,70.54,72.55,8.64;9,307.44,82.49,235.66,8.64;9,307.44,94.45,125.79,8.64">Therefore, DFlash benefits from both stronger conditioning through KV injection and faster parallel drafting.</s></p></div>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head n="6.">Conclusion</head><p><s coords="9,307.44,142.39,235.66,8.64;9,307.44,154.34,234.00,8.64;9,307.44,166.30,235.65,8.64;9,307.44,178.25,21.16,8.64">In this paper, we present DFlash, a diffusion-based speculative decoding framework that rethinks the role of diffusion language models in accelerating autoregressive LLM inference.</s><s coords="9,332.16,178.25,210.52,8.64;9,307.44,190.21,234.00,8.64;9,307.44,202.16,234.00,8.64;9,307.44,214.12,15.55,8.64">By confining diffusion models to the drafting stage, DFlash exploits their inherent parallelism while avoiding the quality degradation that has limited their standalone use.</s><s coords="9,326.09,214.12,215.34,8.64;9,307.44,226.07,234.00,8.64;9,307.44,238.03,234.00,8.64;9,307.44,249.98,75.27,8.64">Conditioning the diffusion drafter on rich target-model context enables high acceptance rates, allowing DFlash to significantly push inference speed beyond prior speculative decoding methods.</s></p><p><s coords="9,307.44,267.92,234.36,8.64;9,307.44,279.87,180.25,8.64">Beyond empirical improvements, DFlash suggests a new development paradigm for diffusion LLMs.</s><s coords="9,493.46,279.87,47.97,8.64;9,307.44,291.83,235.65,8.64;9,307.44,303.78,235.25,8.64;9,307.44,315.74,234.25,8.64;9,307.44,327.69,43.23,8.64">Rather than competing with autoregressive models in end-to-end generation quality, diffusion models can serve as lightweight, specialized drafters optimized for fast and accurate block prediction.</s><s coords="9,353.76,327.69,187.68,8.64;9,307.44,339.65,234.00,8.64;9,307.19,351.60,235.91,8.64;9,307.44,363.56,12.22,8.64">This reframing permits aggressive reduction in denoising steps to maximize parallelism, while speculative verification provides a principled guarantee of output quality.</s><s coords="9,322.78,363.56,218.66,8.64;9,307.44,375.51,235.25,8.64;9,307.44,387.47,233.75,8.64">We hope DFlash establishes diffusion-based drafting as a practical and scalable paradigm for speculative decoding, advancing more efficient and accessible LLM deployment.</s></p></div>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head>Impact Statement</head><p><s coords="9,307.13,596.92,235.96,8.64;9,307.44,608.87,234.00,8.64;9,307.44,620.83,86.92,8.64">This paper presents work whose goal is to advance the efficiency of large language model inference through improved speculative decoding.</s><s coords="9,397.44,620.83,143.99,8.64;9,307.44,632.78,234.00,8.64;9,307.44,644.74,235.65,8.64;9,307.44,656.69,185.44,8.64">The proposed method is primarily a system-and algorithm-level optimization that reduces large language model inference and serving costs, without altering model capabilities or intended use cases.</s><s coords="9,498.39,656.69,43.05,8.64;9,307.44,668.65,234.35,8.64;9,307.44,680.60,204.46,8.64">We do not foresee significant new ethical risks beyond those already associated with large language models in general.</s><s coords="9,516.56,680.60,26.53,8.64;9,307.44,692.56,234.00,8.64;9,307.44,704.51,234.00,8.64;13,55.08,70.54,236.01,8.64;13,55.44,82.49,234.00,8.64;13,55.44,94.45,25.12,8.64">Potential societal impacts are therefore consistent with existing deployments of LLMs, including both their benefits and with exponentially decaying token weights against a variant trained with uniform token weighting within each draft block.</s><s coords="13,83.83,94.45,207.26,8.64;13,55.44,106.40,127.82,8.64">This study isolates the effect of emphasizing earlytoken accuracy during training.</s><s coords="13,187.56,106.40,102.24,8.64;13,55.44,118.36,235.69,8.64">Results in Figure <ref type="figure" coords="13,260.62,106.40,5.08,8.64" target="#docling_picture_005" source="docling" subtype="body-reference" docling-image="picture_005.png" docling-page="13">5</ref> show that applying loss decay leads faster and better convergency.</s><s coords="13,55.69,316.03,27.12,8.64">A.5.2.</s><s coords="13,85.80,316.03,180.24,8.64">RANDOM SAMPLING OF MASKED BLOCKS</s></p></div><div type="docling-images"><head>Docling image index</head><figure xml:id="docling_picture_001" source="docling" type="figure" corresp="#/pictures/0"><head>Docling Figure 1</head><label>1</label><graphic url="images/picture_001.png" mimeType="image/png" source="docling" n="1" docling-page="2" docling-bbox="82.03435516357422,573.9190216064453,514.7705688476562,723.6279449462891" docling-coord-origin="BOTTOMLEFT" docling-ref="#/pictures/0"/><figDesc><p>Figure 1. Speedup comparison between DFlash, EAGLE-3 against Autoregressive Decoding on Qwen3-8B (Yang et al., 2025) with the Transformers backend. Overall, DFlash achieves more than 2.5× higher speedup than EAGLE-3.</p></figDesc></figure><figure xml:id="docling_picture_002" source="docling" type="figure" corresp="#/pictures/1"><head>Docling Figure 3</head><label>3</label><graphic url="images/picture_002.png" mimeType="image/png" source="docling" n="2" docling-page="3" docling-bbox="306.688720703125,173.15264892578125,541.7157592773438,281.5211486816406" docling-coord-origin="BOTTOMLEFT" docling-ref="#/pictures/1"/><figDesc><p>Figure 3. Draft cost of 1, 3, 5-layer DFlash and 1-layer EAGLE-3.</p></figDesc></figure><figure xml:id="docling_picture_003" source="docling" type="figure" corresp="#/pictures/2"><head>Docling Figure 2</head><label>2</label><graphic url="images/picture_003.png" mimeType="image/png" source="docling" n="3" docling-page="4" docling-bbox="86.765380859375,528.6278381347656,512.3031616210938,725.2114105224609" docling-coord-origin="BOTTOMLEFT" docling-ref="#/pictures/2"/><figDesc><p>Figure 2. DFlash Inference Design. Hidden context features extracted from the target model are fused and injected into each draft layer's Key-Value cache to enable conditional speculation.</p></figDesc></figure><figure xml:id="docling_picture_004" source="docling" type="figure" corresp="#/pictures/3"><head>Docling Figure 4</head><label>4</label><graphic url="images/picture_004.png" mimeType="image/png" source="docling" n="4" docling-page="5" docling-bbox="54.146949768066406,541.9693145751953,288.1900329589844,723.8758239746094" docling-coord-origin="BOTTOMLEFT" docling-ref="#/pictures/3"/><figDesc><p>Figure 4. DFlash training attention. The target model provides context features (blue) that condition the draft model. The input consists of clean prompt tokens p and clean response tokens r . Within each masked block, a subset of clean response tokens (yellow) is randomly sampled as anchors, while mask tokens m (green) mark positions for parallel prediction. Invisible tokens (white) denote the attention mask, which enforces causal consistency and prevents inter-block information leakage during training.</p></figDesc></figure><figure xml:id="docling_picture_005" source="docling" type="figure" corresp="#/pictures/4"><head>Docling Figure 5</head><label>5</label><graphic url="images/picture_005.png" mimeType="image/png" source="docling" n="5" docling-page="13" docling-bbox="69.3955078125,516.85791015625,275.0700988769531,650.8378295898438" docling-coord-origin="BOTTOMLEFT" docling-ref="#/pictures/4"/><figDesc><p>Figure 5. The loss decay makes training converge faster and better.</p></figDesc></figure><figure xml:id="docling_table_001" source="docling" type="table" corresp="#/tables/0"><head>Docling Table 1</head><label>1</label><graphic url="images/table_001.png" mimeType="image/png" source="docling" n="1" docling-page="6" docling-bbox="58.89080810546875,507.2923278808594,540.2318725585938,698.4710083007812" docling-coord-origin="BOTTOMLEFT" docling-ref="#/tables/0"/><figDesc><p>Table 1. Decoding speedup over baseline and average acceptance length ( τ ) on Qwen3 models with thinking mode disabled and a maximum of 2048 generated tokens. Parenthesized values indicate the draft tree size for EAGLE-3 and the diffusion block size for DFlash.</p></figDesc></figure><figure xml:id="docling_table_002" source="docling" type="table" corresp="#/tables/1"><head>Docling Table 2</head><label>2</label><graphic url="images/table_002.png" mimeType="image/png" source="docling" n="2" docling-page="7" docling-bbox="59.232418060302734,490.1263122558594,287.9386901855469,563.3690185546875" docling-coord-origin="BOTTOMLEFT" docling-ref="#/tables/1"/><figDesc><p>Table 2. Decoding speedup over baseline and average acceptance length ( τ ) with thinking mode enabled.</p></figDesc></figure><figure xml:id="docling_table_003" source="docling" type="table" corresp="#/tables/2"><head>Docling Table 3</head><label>3</label><graphic url="images/table_003.png" mimeType="image/png" source="docling" n="3" docling-page="7" docling-bbox="61.79110336303711,76.89019775390625,288.06976318359375,414.28765869140625" docling-coord-origin="BOTTOMLEFT" docling-ref="#/tables/2"/><figDesc><p>Table 3. Throughput (tok/s), speedup over baseline, and average acceptance length τ on SGLang (FA4 backend).</p></figDesc></figure><figure xml:id="docling_table_004" source="docling" type="table" corresp="#/tables/3"><head>Docling Table 4</head><label>4</label><graphic url="images/table_004.png" mimeType="image/png" source="docling" n="4" docling-page="7" docling-bbox="312.6966247558594,260.8834228515625,535.3118286132812,382.81964111328125" docling-coord-origin="BOTTOMLEFT" docling-ref="#/tables/3"/><figDesc><p>Table 4. Acceptance length of the base Qwen3.5-27B DFlash drafter (Base) and the drafter fine-tuned for long context (Long) across various context lengths on LongBench.</p></figDesc></figure><figure xml:id="docling_table_005" source="docling" type="table" corresp="#/tables/4"><head>Docling Table 5</head><label>5</label><graphic url="images/table_005.png" mimeType="image/png" source="docling" n="5" docling-page="8" docling-bbox="56.627681732177734,423.0511474609375,287.83929443359375,644.5132904052734" docling-coord-origin="BOTTOMLEFT" docling-ref="#/tables/4"/><figDesc><p>Table 5. Speedup over baseline and average acceptance length τ for LLaMA-3.1-8B-Instruct on SGLang (Flashinfer backend, single B200 GPU). Baseline reports absolute throughput (TPS; tokens/s). EAGLE-3 uses 7 draft steps with topk =10 and either 10 or 60 draft tokens. DFlash uses block size 10.</p></figDesc></figure><figure xml:id="docling_table_006" source="docling" type="table" corresp="#/tables/5"><head>Docling Table 6</head><label>6</label><graphic url="images/table_006.png" mimeType="image/png" source="docling" n="6" docling-page="8" docling-bbox="68.30860900878906,76.724365234375,276.3186340332031,138.936279296875" docling-coord-origin="BOTTOMLEFT" docling-ref="#/tables/5"/><figDesc><p>Table 6. 5-layer draft model has the best average speedup. All DFlash draft models are trained with block size 16 and hidden features extracted from 5 layers of the target model.</p></figDesc></figure><figure xml:id="docling_table_007" source="docling" type="table" corresp="#/tables/6"><head>Docling Table 7</head><label>7</label><graphic url="images/table_007.png" mimeType="image/png" source="docling" n="7" docling-page="8" docling-bbox="319.89471435546875,482.0906677246094,528.2355346679688,535.4304809570312" docling-coord-origin="BOTTOMLEFT" docling-ref="#/tables/6"/><figDesc><p>Table 7. More hidden features from target model increases the acceptance length. All DFlash draft models use 3 draft layers and are trained with block size 16.</p></figDesc></figure><figure xml:id="docling_table_008" source="docling" type="table" corresp="#/tables/7"><head>Docling Table 8</head><label>8</label><graphic url="images/table_008.png" mimeType="image/png" source="docling" n="8" docling-page="8" docling-bbox="310.906005859375,213.74932861328125,539.9880981445312,291.5355224609375" docling-coord-origin="BOTTOMLEFT" docling-ref="#/tables/7"/><figDesc><p>Table 8. Ablation study of training-inference block size (BS) mismatch. All draft models use 8 layers and 5 target hidden features.</p></figDesc></figure><figure xml:id="docling_table_009" source="docling" type="table" corresp="#/tables/8"><head>Docling Table 9</head><label>9</label><graphic url="images/table_009.png" mimeType="image/png" source="docling" n="9" docling-page="9" docling-bbox="54.46417236328125,213.4697265625,290.11181640625,301.2060852050781" docling-coord-origin="BOTTOMLEFT" docling-ref="#/tables/8"/><figDesc><p>Table 9. Ablation of target-feature conditioning for Qwen3-4B with 5-layer draft models and draft block size 8. Each task column reports τ / speedup.</p></figDesc></figure><figure xml:id="docling_table_010" source="docling" type="table" corresp="#/tables/9"><head>Docling Table 10</head><label>10</label><graphic url="images/table_010.png" mimeType="image/png" source="docling" n="10" docling-page="12" docling-bbox="64.6968994140625,387.05145263671875,279.6372375488281,438.93450927734375" docling-coord-origin="BOTTOMLEFT" docling-ref="#/tables/9"/><figDesc><p>Table 10. A 5-layer block diffusion draft model without target context features. The draft model achieves only modest acceptance length and speedup.</p></figDesc></figure><figure xml:id="docling_table_011" source="docling" type="table" corresp="#/tables/10"><head>Docling Table 11</head><label>11</label><graphic url="images/table_011.png" mimeType="image/png" source="docling" n="11" docling-page="12" docling-bbox="310.53289794921875,340.12615966796875,540.1807250976562,466.2792663574219" docling-coord-origin="BOTTOMLEFT" docling-ref="#/tables/10"/><figDesc><p>Table 11. Results across more models on SGLang. Each cell reports acceptance length / speedup.</p></figDesc></figure><figure xml:id="docling_table_012" source="docling" type="table" corresp="#/tables/11"><head>Docling Table 12</head><label>12</label><graphic url="images/table_012.png" mimeType="image/png" source="docling" n="12" docling-page="12" docling-bbox="311.11431884765625,155.65631103515625,539.9805908203125,218.94329833984375" docling-coord-origin="BOTTOMLEFT" docling-ref="#/tables/11"/><figDesc><p>Table 12. vLLM results for Qwen3.5-9B. Each cell reports DFlash throughput in tok/s, with speedup over autoregressive decoding in parentheses.</p></figDesc></figure><figure xml:id="docling_table_013" source="docling" type="table" corresp="#/tables/12"><head>Docling Table 13</head><label>13</label><graphic url="images/table_013.png" mimeType="image/png" source="docling" n="13" docling-page="13" docling-bbox="59.511253356933594,330.73138427734375,287.76220703125,390.149658203125" docling-coord-origin="BOTTOMLEFT" docling-ref="#/tables/12"/></figure></div></body>
+		<back>
+
+			<div type="acknowledgement">
+<div><head>Acknowledgements</head><p><s coords="9,307.13,435.41,234.30,8.64;9,307.44,447.36,234.00,8.64;9,307.44,459.32,235.66,8.64;9,307.44,471.27,235.74,8.64">The authors would like to express their sincere gratitude to <rs type="person">David Wang</rs> for leading the fast and high-quality SGLang integration for DFlash, and to <rs type="person">Richard Gong</rs> and other members of the Modal team for their strong engineering support.</s><s coords="9,307.13,483.23,235.97,8.64;9,307.44,495.18,179.20,8.64">Their efforts were truly instrumental in enabling the practical, production-grade deployment of DFlash.</s></p><p><s coords="9,306.97,513.11,234.47,8.64;9,307.44,525.07,36.39,8.64">We thank <rs type="institution">Qualcomm and Amazon</rs> for their support of this research.</s><s coords="9,346.92,525.07,194.52,8.64;9,307.08,537.02,234.36,8.64;9,307.44,548.98,116.40,8.64">We also acknowledge Modal, <rs type="institution">Yotta Labs</rs>, <rs type="person">Eigen AI</rs>, and <rs type="person">InnoMatrix</rs> for providing the compute resources that made this work possible.</s></p></div>
+			</div>			<div type="annex">
+<div xmlns="http://www.tei-c.org/ns/1.0"><head>A. Appendix</head></div>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head>A.1. Training Implementation</head><p><s coords="12,55.13,108.56,234.78,8.64;12,55.08,120.20,116.67,8.96;12,171.74,118.63,10.20,6.12;12,182.44,120.52,108.66,8.64;12,55.44,132.47,234.00,8.64;12,55.44,144.43,19.53,8.64">The draft models are optimized for 6 epochs using AdamW with a learning rate of 6 × 10 -4 , a gradient clipping threshold of 1.0, and a cosine schedule with a warmup ratio of 0.04.</s><s coords="12,77.95,144.43,211.48,8.64;12,55.44,156.38,234.83,8.64;12,55.44,168.34,235.65,8.64;12,55.44,180.29,19.25,8.64">We train on our training data mixture with a maximum sequence length of 3072 tokens (4096 for Qwen3-Coder); for each sequence, 512 anchor positions are randomly sampled.</s><s coords="12,77.71,179.98,211.73,8.96;12,55.44,192.25,234.17,8.64;12,55.44,204.20,81.35,8.64">The hyperparameter γ for the loss decay in Equation 4 is set to 7 for block size 16, 5 for block size 10, and 4 for block size 8 models.</s></p><p><s coords="12,55.13,222.14,196.25,8.64">Training can be performed either online or offline.</s><s coords="12,254.46,222.14,34.98,8.64;12,55.44,234.09,234.35,8.64;12,55.44,246.05,102.38,8.64">In online training, target hidden features are computed on the fly during each training step.</s><s coords="12,160.91,246.05,128.53,8.64;12,55.44,258.00,234.00,8.64;12,55.44,269.96,235.67,8.64">In offline training, target hidden features are precomputed and cached, then loaded during draft model optimization to reduce computational overhead.</s></p></div>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head>A.2. Diffusion Drafter without Target Feature</head></div>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head>A.3. KV Injection Mechanism and Memory Overhead</head><p><s coords="12,55.44,446.39,234.17,8.64;12,55.44,458.35,98.17,8.64">DFlash uses KV injection to condition the diffusion drafter on target-model features.</s><s coords="12,156.70,458.35,132.74,8.64;12,55.44,470.30,234.00,8.64;12,55.44,482.26,95.19,8.64">We first concatenate hidden states from selected target layers and project them once into the draft hidden dimension:</s></p><p><s coords="12,55.13,529.22,236.05,8.64">The projected target features are shared by all draft layers.</s><s coords="12,55.08,540.86,234.35,8.96;12,55.44,553.13,235.35,8.64">At layer i, draft tokens produce queries, while both target features and draft tokens are projected into keys and values:</s></p><p><s coords="12,55.13,630.87,234.31,8.64;12,55.44,642.82,140.95,8.64">Thus, target features only serve as additional KV entries for the masked-block draft tokens.</s><s coords="12,306.97,468.05,199.02,8.64">We also evaluate DFlash in vLLM on Qwen3.5-9B.</s><s coords="12,508.12,468.05,33.32,8.64;12,307.44,480.00,235.66,8.64;12,307.44,491.96,160.61,8.64">Table <ref type="table" coords="12,531.68,468.05,9.76,8.64" target="#docling_table_012" source="docling" subtype="body-reference" docling-image="table_012.png" docling-page="12">12</ref> reports throughput and speedup over autoregressive decoding under different concurrency levels.</s><s coords="12,474.03,491.96,67.40,8.64;12,307.44,503.91,234.00,8.64;12,307.44,515.87,200.60,8.64">DFlash achieves strong speedup at low and medium concurrency, while still maintaining throughput gains at high concurrency.</s></p></div>			</div>
+			<div type="references">
+
+				<listBibl>
+
+<biblStruct coords="10,55.44,117.04,235.25,8.64;10,65.04,128.99,226.14,8.64;10,65.40,140.77,224.03,8.82;10,65.40,152.72,100.17,8.82" xml:id="b0">
+	<monogr>
+		<author>
+			<persName coords=""><forename type="first">S</forename><surname>Agarwal</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">L</forename><surname>Ahmad</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">J</forename><surname>Ai</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">S</forename><surname>Altman</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">A</forename><surname>Applebaum</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">E</forename><surname>Arbus</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">R</forename><forename type="middle">K</forename><surname>Arora</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">Y</forename><surname>Bai</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">B</forename><surname>Baker</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">H</forename><surname>Bao</surname></persName>
+		</author>
+		<idno type="arXiv">arXiv:2508.10925</idno>
+		<title level="m">gpt-oss-120b &amp; gpt-oss-20b model card</title>
+		<imprint>
+			<date type="published" when="2025">2025</date>
+		</imprint>
+	</monogr>
+	<note type="report_type">arXiv preprint</note>
+	<note type="raw_reference">Agarwal, S., Ahmad, L., Ai, J., Altman, S., Applebaum, A., Arbus, E., Arora, R. K., Bai, Y., Baker, B., Bao, H., et al. gpt-oss-120b &amp; gpt-oss-20b model card. arXiv preprint arXiv:2508.10925, 2025.</note>
+</biblStruct>
+
+<biblStruct coords="10,55.44,172.60,235.66,8.64;10,65.40,184.56,224.04,8.64;10,65.40,196.51,227.52,8.64;10,65.15,208.47,45.93,8.64" xml:id="b1">
+	<monogr>
+		<title level="m" type="main">Accelerating llm inference with low-cost parallel draft model adaptation</title>
+		<author>
+			<persName coords=""><forename type="first">Z</forename><surname>An</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">H</forename><surname>Bai</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">Z</forename><surname>Liu</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">D</forename><surname>Li</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">E</forename><surname>Barsoum</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><surname>Pard</surname></persName>
+		</author>
+		<ptr target="https://arxiv.org/abs/2504.18583.2"/>
+		<imprint>
+			<date type="published" when="2025">2025</date>
+		</imprint>
+	</monogr>
+	<note type="raw_reference">An, Z., Bai, H., Liu, Z., Li, D., and Barsoum, E. Pard: Accel- erating llm inference with low-cost parallel draft model adaptation, 2025. URL https://arxiv.org/abs/2504. 18583. 2, 4</note>
+</biblStruct>
+
+<biblStruct coords="10,55.44,228.17,235.25,8.64;10,65.40,240.13,225.42,8.64;10,65.40,252.08,225.69,8.64;10,65.40,264.04,225.03,8.64;10,65.40,275.99,80.80,8.64" xml:id="b2">
+	<monogr>
+		<title level="m" type="main">Block diffusion: Interpolating between autoregressive and diffusion language models</title>
+		<author>
+			<persName coords=""><forename type="first">M</forename><surname>Arriola</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">A</forename><surname>Gokaslan</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">J</forename><forename type="middle">T</forename><surname>Chiu</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">Z</forename><surname>Yang</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">Z</forename><surname>Qi</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">J</forename><surname>Han</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">S</forename><forename type="middle">S</forename><surname>Sahoo</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">V</forename><surname>Kuleshov</surname></persName>
+		</author>
+		<ptr target="https://arxiv.org/abs/2503.09573.1"/>
+		<imprint>
+			<date type="published" when="2025">2025</date>
+		</imprint>
+	</monogr>
+	<note type="raw_reference">Arriola, M., Gokaslan, A., Chiu, J. T., Yang, Z., Qi, Z., Han, J., Sahoo, S. S., and Kuleshov, V. Block diffusion: Interpolating between autoregressive and diffusion lan- guage models, 2025. URL https://arxiv.org/abs/ 2503.09573. 1, 3, 5</note>
+</biblStruct>
+
+<biblStruct coords="10,55.44,295.69,235.25,8.64;10,65.40,307.65,225.78,8.64;10,65.40,319.42,224.04,8.82;10,65.40,331.38,134.95,8.82" xml:id="b3">
+	<monogr>
+		<title level="m" type="main">Program synthesis with large language models</title>
+		<author>
+			<persName coords=""><forename type="first">J</forename><surname>Austin</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">A</forename><surname>Odena</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">M</forename><surname>Nye</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">M</forename><surname>Bosma</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">H</forename><surname>Michalewski</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">D</forename><surname>Dohan</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">E</forename><surname>Jiang</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">C</forename><surname>Cai</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">M</forename><surname>Terry</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">Q</forename><surname>Le</surname></persName>
+		</author>
+		<idno type="arXiv">arXiv:2108.07732</idno>
+		<imprint>
+			<date type="published" when="2021">2021</date>
+		</imprint>
+	</monogr>
+	<note type="report_type">arXiv preprint</note>
+	<note type="raw_reference">Austin, J., Odena, A., Nye, M., Bosma, M., Michalewski, H., Dohan, D., Jiang, E., Cai, C., Terry, M., Le, Q., et al. Program synthesis with large language models. arXiv preprint arXiv:2108.07732, 2021.</note>
+</biblStruct>
+
+<biblStruct coords="10,55.44,351.26,235.25,8.64;10,65.40,363.22,225.69,8.64;10,65.40,374.99,224.04,8.82;10,65.40,386.95,224.04,8.59;10,65.15,398.90,116.50,8.82" xml:id="b4">
+	<analytic>
+		<title level="a" type="main">Longalign: A recipe for long context alignment of large language models</title>
+		<author>
+			<persName coords=""><forename type="first">Y</forename><surname>Bai</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">X</forename><surname>Lv</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">J</forename><surname>Zhang</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">Y</forename><surname>He</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">J</forename><surname>Qi</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">L</forename><surname>Hou</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">J</forename><surname>Tang</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">Y</forename><surname>Dong</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">J</forename><surname>Li</surname></persName>
+		</author>
+	</analytic>
+	<monogr>
+		<title level="m">Findings of the Association for Computational Linguistics: EMNLP 2024</title>
+		<imprint>
+			<date type="published" when="2024">2024</date>
+			<biblScope unit="page" from="1376" to="1395"/>
+		</imprint>
+	</monogr>
+	<note type="raw_reference">Bai, Y., Lv, X., Zhang, J., He, Y., Qi, J., Hou, L., Tang, J., Dong, Y., and Li, J. Longalign: A recipe for long con- text alignment of large language models. In Findings of the Association for Computational Linguistics: EMNLP 2024, pp. 1376-1395, 2024a.</note>
+</biblStruct>
+
+<biblStruct coords="10,55.44,418.78,235.25,8.64;10,65.40,430.74,224.40,8.64;10,65.40,442.69,225.69,8.64;10,65.40,454.47,224.04,8.82;10,65.40,466.42,225.69,8.59;10,65.12,478.38,150.45,8.82" xml:id="b5">
+	<analytic>
+		<title level="a" type="main">Longbench: A bilingual, multitask benchmark for long context understanding</title>
+		<author>
+			<persName coords=""><forename type="first">Y</forename><surname>Bai</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">X</forename><surname>Lv</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">J</forename><surname>Zhang</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">H</forename><surname>Lyu</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">J</forename><surname>Tang</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">Z</forename><surname>Huang</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">Z</forename><surname>Du</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">X</forename><surname>Liu</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">A</forename><surname>Zeng</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">L</forename><surname>Hou</surname></persName>
+		</author>
+	</analytic>
+	<monogr>
+		<title level="m">Proceedings of the 62nd annual meeting of the association for computational linguistics</title>
+		<meeting>the 62nd annual meeting of the association for computational linguistics</meeting>
+		<imprint>
+			<date type="published" when="2024">2024</date>
+			<biblScope unit="volume">1</biblScope>
+			<biblScope unit="page" from="3119" to="3137"/>
+		</imprint>
+	</monogr>
+	<note>Long papers</note>
+	<note type="raw_reference">Bai, Y., Lv, X., Zhang, J., Lyu, H., Tang, J., Huang, Z., Du, Z., Liu, X., Zeng, A., Hou, L., et al. Longbench: A bilingual, multitask benchmark for long context under- standing. In Proceedings of the 62nd annual meeting of the association for computational linguistics (volume 1: Long papers), pp. 3119-3137, 2024b.</note>
+</biblStruct>
+
+<biblStruct coords="10,55.44,498.26,235.25,8.64;10,65.40,510.22,224.03,8.64;10,65.40,522.17,224.53,8.64;10,65.40,534.13,180.42,8.64" xml:id="b6">
+	<monogr>
+		<title level="m" type="main">Medusa: Simple llm inference acceleration framework with multiple decoding heads</title>
+		<author>
+			<persName coords=""><forename type="first">T</forename><surname>Cai</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">Y</forename><surname>Li</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">Z</forename><surname>Geng</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">H</forename><surname>Peng</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">J</forename><forename type="middle">D</forename><surname>Lee</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">D</forename><surname>Chen</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">T</forename><surname>Dao</surname></persName>
+		</author>
+		<ptr target="https://arxiv.org/abs/2401.10774.1"/>
+		<imprint>
+			<date type="published" when="2024">2024</date>
+		</imprint>
+	</monogr>
+	<note type="raw_reference">Cai, T., Li, Y., Geng, Z., Peng, H., Lee, J. D., Chen, D., and Dao, T. Medusa: Simple llm inference acceleration framework with multiple decoding heads, 2024. URL https://arxiv.org/abs/2401.10774. 1, 2</note>
+</biblStruct>
+
+<biblStruct coords="10,55.44,553.83,234.00,8.64;10,65.40,565.78,225.03,8.64;10,65.40,577.74,136.98,8.64" xml:id="b7">
+	<monogr>
+		<title level="m" type="main">Code alpaca: An instruction-following llama model for code generation</title>
+		<author>
+			<persName coords=""><forename type="first">S</forename><surname>Chaudhary</surname></persName>
+		</author>
+		<ptr target="https://github.com/sahil280114/codealpaca"/>
+		<imprint>
+			<date type="published" when="2023">2023</date>
+		</imprint>
+	</monogr>
+	<note type="raw_reference">Chaudhary, S. Code alpaca: An instruction-following llama model for code generation. https://github.com/ sahil280114/codealpaca, 2023.</note>
+</biblStruct>
+
+<biblStruct coords="10,55.44,597.44,235.75,8.64;10,65.40,609.22,159.58,8.82" xml:id="b8">
+	<monogr>
+		<title level="m" type="main">Evaluating large language models trained on code</title>
+		<author>
+			<persName coords=""><forename type="first">M</forename><surname>Chen</surname></persName>
+		</author>
+		<idno type="arXiv">arXiv:2107.03374</idno>
+		<imprint>
+			<date type="published" when="2021">2021</date>
+		</imprint>
+	</monogr>
+	<note type="report_type">arXiv preprint</note>
+	<note type="raw_reference">Chen, M. Evaluating large language models trained on code. arXiv preprint arXiv:2107.03374, 2021.</note>
+</biblStruct>
+
+<biblStruct coords="10,55.44,629.10,235.25,8.64;10,65.40,641.05,225.78,8.64;10,65.40,653.01,224.04,8.64;10,65.40,664.96,226.53,8.64;10,64.91,676.92,150.53,8.64" xml:id="b9">
+	<monogr>
+		<title level="m" type="main">Sdar: A synergistic diffusion-autoregression paradigm for scalable sequence generation</title>
+		<author>
+			<persName coords=""><forename type="first">S</forename><surname>Cheng</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">Y</forename><surname>Bian</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">D</forename><surname>Liu</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">L</forename><surname>Zhang</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">Q</forename><surname>Yao</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">Z</forename><surname>Tian</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">W</forename><surname>Wang</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">Q</forename><surname>Guo</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">K</forename><surname>Chen</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">B</forename><surname>Qi</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">B</forename><surname>Zhou</surname></persName>
+		</author>
+		<ptr target="https://arxiv.org/abs/2510.06303.1"/>
+		<imprint>
+			<date type="published" when="2025">2025</date>
+		</imprint>
+	</monogr>
+	<note type="raw_reference">Cheng, S., Bian, Y., Liu, D., Zhang, L., Yao, Q., Tian, Z., Wang, W., Guo, Q., Chen, K., Qi, B., and Zhou, B. Sdar: A synergistic diffusion-autoregression paradigm for scalable sequence generation, 2025. URL https: //arxiv.org/abs/2510.06303. 1, 3</note>
+</biblStruct>
+
+<biblStruct coords="10,55.44,696.62,235.25,8.64;10,65.40,708.58,225.28,8.64;10,317.40,70.54,225.78,8.64;10,317.40,82.31,159.58,8.82" xml:id="b10">
+	<monogr>
+		<title level="m" type="main">Training verifiers to solve math word problems</title>
+		<author>
+			<persName coords=""><forename type="first">K</forename><surname>Cobbe</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">V</forename><surname>Kosaraju</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">M</forename><surname>Bavarian</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">M</forename><surname>Chen</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">H</forename><surname>Jun</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">L</forename><surname>Kaiser</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">M</forename><surname>Plappert</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">J</forename><surname>Tworek</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">J</forename><surname>Hilton</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">R</forename><surname>Nakano</surname></persName>
+		</author>
+		<idno type="arXiv">arXiv:2110.14168</idno>
+		<imprint>
+			<date type="published" when="2021">2021</date>
+		</imprint>
+	</monogr>
+	<note type="report_type">arXiv preprint</note>
+	<note type="raw_reference">Cobbe, K., Kosaraju, V., Bavarian, M., Chen, M., Jun, H., Kaiser, L., Plappert, M., Tworek, J., Hilton, J., Nakano, R., et al. Training verifiers to solve math word problems. arXiv preprint arXiv:2110.14168, 2021.</note>
+</biblStruct>
+
+<biblStruct coords="10,307.44,103.26,235.24,8.64;10,317.40,115.21,225.69,8.64;10,317.40,127.17,225.28,8.64;10,317.40,139.12,210.31,8.64" xml:id="b11">
+	<monogr>
+		<title level="m" type="main">Enhancing chat language models by scaling high-quality instructional conversations</title>
+		<author>
+			<persName coords=""><forename type="first">N</forename><surname>Ding</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">Y</forename><surname>Chen</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">B</forename><surname>Xu</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">Y</forename><surname>Qin</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">Z</forename><surname>Zheng</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">S</forename><surname>Hu</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">Z</forename><surname>Liu</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">M</forename><surname>Sun</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">B</forename><surname>Zhou</surname></persName>
+		</author>
+		<ptr target="https://arxiv.org/abs/2305.14233"/>
+		<imprint>
+			<date type="published" when="2023">2023</date>
+		</imprint>
+	</monogr>
+	<note type="raw_reference">Ding, N., Chen, Y., Xu, B., Qin, Y., Zheng, Z., Hu, S., Liu, Z., Sun, M., and Zhou, B. Enhancing chat language mod- els by scaling high-quality instructional conversations, 2023. URL https://arxiv.org/abs/2305.14233.</note>
+</biblStruct>
+
+<biblStruct coords="10,307.44,159.89,235.74,8.64;10,317.40,171.84,224.04,8.64;10,317.40,183.80,227.52,8.64;10,317.40,195.99,92.15,7.97" xml:id="b12">
+	<monogr>
+		<title level="m" type="main">Flex attention: A programming model for generating optimized attention kernels</title>
+		<author>
+			<persName coords=""><forename type="first">J</forename><surname>Dong</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">B</forename><surname>Feng</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">D</forename><surname>Guessous</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">Y</forename><surname>Liang</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">H</forename><surname>He</surname></persName>
+		</author>
+		<ptr target="https://arxiv.org/abs/2412.05496"/>
+		<imprint>
+			<date type="published" when="2024">2024</date>
+		</imprint>
+	</monogr>
+	<note type="raw_reference">Dong, J., Feng, B., Guessous, D., Liang, Y., and He, H. Flex attention: A programming model for generating optimized attention kernels, 2024. URL https://arxiv. org/abs/2412.05496.</note>
+</biblStruct>
+
+<biblStruct coords="10,307.44,216.52,235.25,8.64;10,317.04,228.47,225.64,8.64;10,317.04,240.43,226.14,8.64;10,317.40,252.38,184.31,8.64" xml:id="b13">
+	<monogr>
+		<title level="m" type="main">The llama 3 herd of models</title>
+		<author>
+			<persName coords=""><forename type="first">A</forename><surname>Grattafiori</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">A</forename><surname>Dubey</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">A</forename><surname>Jauhri</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">A</forename><surname>Pandey</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">A</forename><surname>Kadian</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">A</forename><surname>Al-Dahle</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">A</forename><surname>Letman</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">A</forename><surname>Mathur</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">A</forename><surname>Schelten</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">A</forename><surname>Vaughan</surname></persName>
+		</author>
+		<ptr target="https://arxiv.org/abs/2407.21783"/>
+		<imprint>
+			<date type="published" when="2024">2024</date>
+		</imprint>
+	</monogr>
+	<note type="raw_reference">Grattafiori, A., Dubey, A., Jauhri, A., Pandey, A., Kadian, A., Al-Dahle, A., Letman, A., Mathur, A., Schelten, A., Vaughan, A., et al. The llama 3 herd of models, 2024. URL https://arxiv.org/abs/2407.21783.</note>
+</biblStruct>
+
+<biblStruct coords="10,307.44,273.15,235.25,8.64;10,317.40,285.11,225.78,8.64;10,317.40,297.06,224.04,8.64;10,317.40,308.84,225.28,8.82;10,317.40,320.97,224.60,8.64;10,317.40,332.93,227.52,8.64;10,317.15,345.12,118.55,7.97" xml:id="b14">
+	<analytic>
+		<title level="a" type="main">Deepseek-r1 incentivizes reasoning in llms through reinforcement learning</title>
+		<author>
+			<persName coords=""><forename type="first">D</forename><surname>Guo</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">D</forename><surname>Yang</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">H</forename><surname>Zhang</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">J</forename><surname>Song</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">P</forename><surname>Wang</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">Q</forename><surname>Zhu</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">R</forename><surname>Xu</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">R</forename><surname>Zhang</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">S</forename><surname>Ma</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">X</forename><surname>Bi</surname></persName>
+		</author>
+		<idno type="DOI">10.1038/s41586-025-09422-z</idno>
+		<ptr target="http://dx.doi.org/10.1038/s41586-025-09422-z"/>
+	</analytic>
+	<monogr>
+		<title level="j">Nature</title>
+		<idno type="ISSN">1476-4687</idno>
+		<imprint>
+			<biblScope unit="volume">645</biblScope>
+			<biblScope unit="issue">8081</biblScope>
+			<biblScope unit="page" from="633" to="638"/>
+			<date type="published" when="2025-09">September 2025</date>
+		</imprint>
+	</monogr>
+	<note type="raw_reference">Guo, D., Yang, D., Zhang, H., Song, J., Wang, P., Zhu, Q., Xu, R., Zhang, R., Ma, S., Bi, X., et al. Deepseek-r1 incentivizes reasoning in llms through reinforcement learning. Nature, 645(8081):633-638, September 2025. ISSN 1476-4687. doi: 10.1038/ s41586-025-09422-z. URL http://dx.doi.org/10. 1038/s41586-025-09422-z.</note>
+</biblStruct>
+
+<biblStruct coords="10,307.44,365.65,235.25,8.64;10,316.94,377.60,226.24,8.64;10,317.40,389.56,225.69,8.64;10,317.40,401.33,224.04,8.82;10,317.40,413.29,100.17,8.82" xml:id="b15">
+	<monogr>
+		<title level="m" type="main">Livecodebench: Holistic and contamination free evaluation of large language models for code</title>
+		<author>
+			<persName coords=""><forename type="first">N</forename><surname>Jain</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">K</forename><surname>Han</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">A</forename><surname>Gu</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">W.-D</forename><surname>Li</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">F</forename><surname>Yan</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">T</forename><surname>Zhang</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">S</forename><surname>Wang</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">A</forename><surname>Solar-Lezama</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">K</forename><surname>Sen</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">I</forename><surname>Stoica</surname></persName>
+		</author>
+		<idno type="arXiv">arXiv:2403.07974</idno>
+		<imprint>
+			<date type="published" when="2024">2024</date>
+		</imprint>
+	</monogr>
+	<note type="report_type">arXiv preprint</note>
+	<note type="raw_reference">Jain, N., Han, K., Gu, A., Li, W.-D., Yan, F., Zhang, T., Wang, S., Solar-Lezama, A., Sen, K., and Stoica, I. Livecodebench: Holistic and contamination free eval- uation of large language models for code. arXiv preprint arXiv:2403.07974, 2024.</note>
+</biblStruct>
+
+<biblStruct coords="10,307.44,434.23,235.25,8.64;10,317.40,446.19,224.04,8.64;10,317.40,458.14,224.04,8.64;10,317.04,469.92,226.05,8.82;10,317.40,481.87,225.78,8.82" xml:id="b16">
+	<analytic>
+		<title level="a" type="main">Efficient memory management for large language model serving with pagedattention</title>
+		<author>
+			<persName coords=""><forename type="first">W</forename><surname>Kwon</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">Z</forename><surname>Li</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">S</forename><surname>Zhuang</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">Y</forename><surname>Sheng</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">L</forename><surname>Zheng</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">C</forename><forename type="middle">H</forename><surname>Yu</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">J</forename><surname>Gonzalez</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">H</forename><surname>Zhang</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">I</forename><surname>Stoica</surname></persName>
+		</author>
+	</analytic>
+	<monogr>
+		<title level="m">Proceedings of the 29th symposium on operating systems principles</title>
+		<meeting>the 29th symposium on operating systems principles</meeting>
+		<imprint>
+			<date type="published" when="2023">2023</date>
+			<biblScope unit="page" from="611" to="626"/>
+		</imprint>
+	</monogr>
+	<note type="raw_reference">Kwon, W., Li, Z., Zhuang, S., Sheng, Y., Zheng, L., Yu, C. H., Gonzalez, J., Zhang, H., and Stoica, I. Efficient memory management for large language model serving with pagedattention. In Proceedings of the 29th sympo- sium on operating systems principles, pp. 611-626, 2023.</note>
+</biblStruct>
+
+<biblStruct coords="10,307.44,514.77,234.00,8.64;10,317.40,526.73,224.52,8.64;10,317.40,538.68,180.42,8.64" xml:id="b17">
+	<monogr>
+		<title level="m" type="main">Fast inference from transformers via speculative decoding</title>
+		<author>
+			<persName coords=""><forename type="first">Y</forename><surname>Leviathan</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">M</forename><surname>Kalman</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">Y</forename><surname>Matias</surname></persName>
+		</author>
+		<ptr target="https://arxiv.org/abs/2211.17192.1"/>
+		<imprint>
+			<date type="published" when="2023">2023</date>
+		</imprint>
+	</monogr>
+	<note type="raw_reference">Leviathan, Y., Kalman, M., and Matias, Y. Fast inference from transformers via speculative decoding, 2023. URL https://arxiv.org/abs/2211.17192. 1, 2</note>
+</biblStruct>
+
+<biblStruct coords="10,307.44,559.45,235.25,8.64;10,317.40,571.40,224.04,8.64;10,317.40,583.36,226.53,8.64;10,316.91,595.31,160.50,8.64" xml:id="b18">
+	<monogr>
+		<title level="m" type="main">Diffuspec: Unlocking diffusion language models for speculative decoding</title>
+		<author>
+			<persName coords=""><forename type="first">G</forename><surname>Li</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">Z</forename><surname>Fu</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">M</forename><surname>Fang</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">Q</forename><surname>Zhao</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">M</forename><surname>Tang</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">C</forename><surname>Yuan</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">J</forename><surname>Wang</surname></persName>
+		</author>
+		<ptr target="https://arxiv.org/abs/2510.02358.1"/>
+		<imprint>
+			<date type="published" when="2025">2025</date>
+		</imprint>
+	</monogr>
+	<note type="raw_reference">Li, G., Fu, Z., Fang, M., Zhao, Q., Tang, M., Yuan, C., and Wang, J. Diffuspec: Unlocking diffusion language models for speculative decoding, 2025a. URL https: //arxiv.org/abs/2510.02358. 1, 3, 6</note>
+</biblStruct>
+
+<biblStruct coords="10,307.44,616.08,234.17,8.64;10,317.40,628.03,225.28,8.64;10,317.40,639.99,225.28,8.64;10,317.40,651.94,4.98,8.64" xml:id="b19">
+	<monogr>
+		<title level="m" type="main">Eagle-2: Faster inference of language models with dynamic draft trees</title>
+		<author>
+			<persName coords=""><forename type="first">Y</forename><surname>Li</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">F</forename><surname>Wei</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">C</forename><surname>Zhang</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">H</forename><surname>Zhang</surname></persName>
+		</author>
+		<ptr target="https://arxiv.org/abs/2406.16858.1"/>
+		<imprint>
+			<date type="published" when="2024">2024</date>
+		</imprint>
+	</monogr>
+	<note type="raw_reference">Li, Y., Wei, F., Zhang, C., and Zhang, H. Eagle-2: Faster inference of language models with dynamic draft trees, 2024. URL https://arxiv.org/abs/2406.16858. 1, 2</note>
+</biblStruct>
+
+<biblStruct coords="10,307.44,672.71,234.00,8.64;10,317.40,684.66,224.04,8.64;10,317.40,696.62,225.03,8.64;10,317.40,708.58,100.72,8.64" xml:id="b20">
+	<monogr>
+		<title level="m" type="main">Eagle-3: Scaling up inference acceleration of large language models via training-time test</title>
+		<author>
+			<persName coords=""><forename type="first">Y</forename><surname>Li</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">F</forename><surname>Wei</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">C</forename><surname>Zhang</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">H</forename><surname>Zhang</surname></persName>
+		</author>
+		<ptr target="https://arxiv.org/abs/2503.01840.1"/>
+		<imprint>
+			<date type="published" when="2025">2025</date>
+		</imprint>
+	</monogr>
+	<note type="raw_reference">Li, Y., Wei, F., Zhang, C., and Zhang, H. Eagle-3: Scaling up inference acceleration of large language models via training-time test, 2025b. URL https://arxiv.org/ abs/2503.01840. 1, 2, 6</note>
+</biblStruct>
+
+<biblStruct coords="11,55.44,70.54,234.00,8.64;11,65.40,82.49,225.78,8.64;11,65.40,94.45,202.84,8.64" xml:id="b21">
+	<monogr>
+		<title level="m" type="main">Eagle: Speculative sampling requires rethinking feature uncertainty</title>
+		<author>
+			<persName coords=""><forename type="first">Y</forename><surname>Li</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">F</forename><surname>Wei</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">C</forename><surname>Zhang</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">H</forename><surname>Zhang</surname></persName>
+		</author>
+		<ptr target="https://arxiv.org/abs/2401.15077.1"/>
+		<imprint>
+			<date type="published" when="2025">2025</date>
+		</imprint>
+	</monogr>
+	<note type="raw_reference">Li, Y., Wei, F., Zhang, C., and Zhang, H. Eagle: Speculative sampling requires rethinking feature uncertainty, 2025c. URL https://arxiv.org/abs/2401.15077. 1, 2</note>
+</biblStruct>
+
+<biblStruct coords="11,55.44,114.02,235.25,8.64;11,65.40,125.97,224.04,8.64;11,65.40,137.75,224.04,8.82;11,65.40,149.70,100.17,8.82" xml:id="b22">
+	<monogr>
+		<author>
+			<persName coords=""><forename type="first">H</forename><surname>Lightman</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">V</forename><surname>Kosaraju</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">Y</forename><surname>Burda</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">H</forename><surname>Edwards</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">B</forename><surname>Baker</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">T</forename><surname>Lee</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">J</forename><surname>Leike</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">J</forename><surname>Schulman</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">I</forename><surname>Sutskever</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">K</forename><surname>Cobbe</surname></persName>
+		</author>
+		<idno type="arXiv">arXiv:2305.20050</idno>
+		<title level="m">Let's verify step by step</title>
+		<imprint>
+			<date type="published" when="2023">2023</date>
+		</imprint>
+	</monogr>
+	<note type="report_type">arXiv preprint</note>
+	<note type="raw_reference">Lightman, H., Kosaraju, V., Burda, Y., Edwards, H., Baker, B., Lee, T., Leike, J., Schulman, J., Sutskever, I., and Cobbe, K. Let's verify step by step. arXiv preprint arXiv:2305.20050, 2023.</note>
+</biblStruct>
+
+<biblStruct coords="11,55.44,169.45,235.25,8.64;11,65.40,181.41,224.28,8.64;11,65.40,193.36,226.53,8.64;11,64.91,205.32,150.53,8.64;11,55.44,224.89,26.25,8.64;11,128.18,224.89,40.07,8.64;11,184.15,224.89,46.46,8.64;11,246.50,224.89,44.59,8.64;11,65.40,236.84,168.31,8.64;11,269.61,236.84,20.32,8.64;11,65.40,249.04,169.86,7.97;11,65.40,260.99,253.50,7.97" xml:id="b23">
+	<monogr>
+		<author>
+			<persName coords=""><forename type="first">J</forename><surname>Liu</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">X</forename><surname>Dong</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">Z</forename><surname>Ye</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">R</forename><surname>Mehta</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">Y</forename><surname>Fu</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">V</forename><surname>Singh</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">J</forename><surname>Kautz</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">C</forename><surname>Zhang</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">P</forename><surname>Molchanov</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><surname>Tidar</surname></persName>
+		</author>
+		<ptr target="https://maa.org/math-competitions/american-invitational-mathematics-examination-aime"/>
+		<title level="m">Think in diffusion, talk in autoregression</title>
+		<imprint>
+			<publisher>American Invitational Mathematics Examination -AIME</publisher>
+			<date type="published" when="2025">2025. 2025</date>
+		</imprint>
+	</monogr>
+	<note type="raw_reference">Liu, J., Dong, X., Ye, Z., Mehta, R., Fu, Y., Singh, V., Kautz, J., Zhang, C., and Molchanov, P. Tidar: Think in diffusion, talk in autoregression, 2025. URL https: //arxiv.org/abs/2511.08923. 3, 6 MAA. American Invitational Mathemat- ics Examination -AIME, 2025. URL https://maa.org/math-competitions/ american-invitational-mathematics-examination-aime.</note>
+</biblStruct>
+
+<biblStruct coords="11,55.44,292.28,235.65,8.64;11,65.40,304.23,225.69,8.64;11,65.40,316.19,161.77,8.64;11,246.51,316.19,44.59,8.64;11,65.40,328.14,178.35,8.64;11,269.61,328.14,20.32,8.64;11,65.40,340.34,194.27,7.97;11,65.40,352.29,168.87,7.97" xml:id="b24">
+	<monogr>
+		<author>
+			<persName coords=""><forename type="first">D</forename><surname>Nathawani</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">S</forename><surname>Ding</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">V</forename><surname>Lavrukhin</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">I</forename><surname>Gitman</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">S</forename><surname>Majumdar</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">E</forename><surname>Bakhturina</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">B</forename><surname>Ginsburg</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">J</forename><surname>Polak Scowcroft</surname></persName>
+		</author>
+		<ptr target="https://huggingface.co/datasets/nvidia/Nemotron-Post-Training-Dataset-v2"/>
+		<title level="m">Nemotron-Post-Training-Dataset-v2</title>
+		<imprint>
+			<date type="published" when="2025-08">August 2025</date>
+		</imprint>
+	</monogr>
+	<note type="raw_reference">Nathawani, D., Ding, S., Lavrukhin, V., Git- man, I., Majumdar, S., Bakhturina, E., Gins- burg, B., and Polak Scowcroft, J. Nemotron- Post-Training-Dataset-v2, August 2025. URL https://huggingface.co/datasets/nvidia/ Nemotron-Post-Training-Dataset-v2.</note>
+</biblStruct>
+
+<biblStruct coords="11,55.44,371.62,235.25,8.64;11,65.21,383.58,225.88,8.64;11,65.40,395.53,225.03,8.64;11,65.40,407.49,70.83,8.64" xml:id="b25">
+	<monogr>
+		<title level="m" type="main">Large language diffusion models</title>
+		<author>
+			<persName coords=""><forename type="first">S</forename><surname>Nie</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">F</forename><surname>Zhu</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">Z</forename><surname>You</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">X</forename><surname>Zhang</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">J</forename><surname>Ou</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">J</forename><surname>Hu</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">J</forename><surname>Zhou</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">Y</forename><surname>Lin</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">J.-R</forename><surname>Wen</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">C</forename><surname>Li</surname></persName>
+		</author>
+		<ptr target="https://arxiv.org/abs/2502.09992.1"/>
+		<imprint>
+			<date type="published" when="2025">2025</date>
+		</imprint>
+	</monogr>
+	<note type="raw_reference">Nie, S., Zhu, F., You, Z., Zhang, X., Ou, J., Hu, J., Zhou, J., Lin, Y., Wen, J.-R., and Li, C. Large language dif- fusion models, 2025. URL https://arxiv.org/abs/ 2502.09992. 1, 2</note>
+</biblStruct>
+
+<biblStruct coords="11,55.44,427.06,235.25,8.64;11,65.40,439.01,225.28,8.64;11,65.04,450.97,226.89,8.64;11,64.91,463.16,132.00,7.97" xml:id="b26">
+	<monogr>
+		<title level="m" type="main">Openai o1 system card</title>
+		<author>
+			<persName coords=""><forename type="first">Jaech</forename><surname>Openai</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">A</forename><surname>Kalai</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">A</forename><surname>Lerer</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">A</forename><surname>Richardson</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">A</forename><surname>El-Kishky</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">A</forename><surname>Low</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">A</forename><surname>Helyar</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">A</forename><surname>Madry</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">A</forename><surname>Beutel</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">A</forename></persName>
+		</author>
+		<ptr target="https://arxiv.org/abs/2412.16720"/>
+		<imprint>
+			<date type="published" when="2024">2024</date>
+		</imprint>
+	</monogr>
+	<note type="raw_reference">OpenAI, Jaech, A., Kalai, A., Lerer, A., Richardson, A., El-Kishky, A., Low, A., Helyar, A., Madry, A., Beutel, A., et al. Openai o1 system card, 2024. URL https: //arxiv.org/abs/2412.16720.</note>
+</biblStruct>
+
+<biblStruct coords="11,55.44,482.49,234.00,8.64;11,65.40,494.45,225.69,8.64;11,65.40,506.40,225.03,8.64;11,65.40,518.60,72.23,7.97" xml:id="b27">
+	<monogr>
+		<author>
+			<persName coords=""><forename type="first">Y.-Y</forename><surname>Qian</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">J</forename><surname>Su</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">L</forename><surname>Hu</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">P</forename><surname>Zhang</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">Z</forename><surname>Deng</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">P</forename><surname>Zhao</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">H</forename><surname>Zhang</surname></persName>
+		</author>
+		<ptr target="https://arxiv.org/abs/2601.07568"/>
+		<title level="m">3llm: Ultra-fast diffusion llm using pseudotrajectory distillation</title>
+		<imprint>
+			<date type="published" when="2026">2026</date>
+		</imprint>
+	</monogr>
+	<note type="raw_reference">Qian, Y.-Y., Su, J., Hu, L., Zhang, P., Deng, Z., Zhao, P., and Zhang, H. d3llm: Ultra-fast diffusion llm using pseudo- trajectory distillation, 2026. URL https://arxiv.org/ abs/2601.07568.</note>
+</biblStruct>
+
+<biblStruct coords="11,55.44,537.93,235.25,8.64;11,65.40,549.88,225.78,8.64;11,65.40,561.84,224.20,8.64;11,65.40,573.79,225.78,8.64;11,65.40,585.75,184.31,8.64" xml:id="b28">
+	<monogr>
+		<title level="m" type="main">Magicdec: Breaking the latency-throughput tradeoff for long context generation with speculative decoding</title>
+		<author>
+			<persName coords=""><forename type="first">R</forename><surname>Sadhukhan</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">J</forename><surname>Chen</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">Z</forename><surname>Chen</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">V</forename><surname>Tiwari</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">R</forename><surname>Lai</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">J</forename><surname>Shi</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">I</forename><forename type="middle">E</forename><surname>Yen</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">-H</forename><surname>May</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">A</forename><surname>Chen</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">T</forename><surname>Chen</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">B</forename></persName>
+		</author>
+		<ptr target="https://arxiv.org/abs/2408.11049"/>
+		<imprint>
+			<date type="published" when="2025">2025</date>
+		</imprint>
+	</monogr>
+	<note type="raw_reference">Sadhukhan, R., Chen, J., Chen, Z., Tiwari, V., Lai, R., Shi, J., Yen, I. E.-H., May, A., Chen, T., and Chen, B. Magicdec: Breaking the latency-throughput tradeoff for long context generation with speculative decoding, 2025. URL https://arxiv.org/abs/2408.11049.</note>
+</biblStruct>
+
+<biblStruct coords="11,55.44,605.32,235.25,8.64;11,65.40,617.27,224.04,8.64;11,65.40,629.23,225.28,8.64;11,65.40,641.18,225.28,8.64;11,65.40,653.14,24.91,8.64" xml:id="b29">
+	<monogr>
+		<title level="m" type="main">Your llm knows the future: Uncovering its multi-token prediction potential</title>
+		<author>
+			<persName coords=""><forename type="first">M</forename><surname>Samragh</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">A</forename><surname>Kundu</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">D</forename><surname>Harrison</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">K</forename><surname>Nishu</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">D</forename><surname>Naik</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">M</forename><surname>Cho</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">M</forename><surname>Farajtabar</surname></persName>
+		</author>
+		<ptr target="https://arxiv.org/abs/2507.11851.2"/>
+		<imprint>
+			<date type="published" when="2006">2025. 3, 4, 6</date>
+		</imprint>
+	</monogr>
+	<note type="raw_reference">Samragh, M., Kundu, A., Harrison, D., Nishu, K., Naik, D., Cho, M., and Farajtabar, M. Your llm knows the future: Uncovering its multi-token prediction potential, 2025. URL https://arxiv.org/abs/2507.11851. 2, 3, 4, 6</note>
+</biblStruct>
+
+<biblStruct coords="11,55.44,672.71,235.24,8.64;11,65.40,684.66,224.21,8.64;11,65.40,696.62,227.52,8.64;11,65.40,708.58,120.65,8.64" xml:id="b30">
+	<monogr>
+		<title level="m" type="main">Specdiff-2: Scaling diffusion drafter alignment for faster speculative decoding</title>
+		<author>
+			<persName coords=""><forename type="first">J</forename><surname>Sandler</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">J</forename><forename type="middle">K</forename><surname>Christopher</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">T</forename><surname>Hartvigsen</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">F</forename><surname>Fioretto</surname></persName>
+		</author>
+		<ptr target="https://arxiv.org/abs/2511.00606.2"/>
+		<imprint>
+			<date type="published" when="2025">2025</date>
+		</imprint>
+	</monogr>
+	<note type="raw_reference">Sandler, J., Christopher, J. K., Hartvigsen, T., and Fioretto, F. Specdiff-2: Scaling diffusion drafter alignment for faster speculative decoding, 2025. URL https://arxiv. org/abs/2511.00606. 2, 3, 6</note>
+</biblStruct>
+
+<biblStruct coords="11,307.44,70.54,235.25,8.64;11,317.40,82.49,224.04,8.64;11,317.40,94.45,226.53,8.64;11,316.91,106.40,215.79,8.64" xml:id="b31">
+	<monogr>
+		<author>
+			<persName coords=""><forename type="first">R</forename><surname>Taori</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">I</forename><surname>Gulrajani</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">T</forename><surname>Zhang</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">Y</forename><surname>Dubois</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">X</forename><surname>Li</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">C</forename><surname>Guestrin</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">P</forename><surname>Liang</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">T</forename><forename type="middle">B</forename><surname>Hashimoto</surname></persName>
+		</author>
+		<ptr target="https://github.com/tatsu-lab/stanfordalpaca"/>
+		<title level="m">Stanford alpaca: An instruction-following llama model</title>
+		<imprint>
+			<date type="published" when="2023">2023</date>
+		</imprint>
+	</monogr>
+	<note type="raw_reference">Taori, R., Gulrajani, I., Zhang, T., Dubois, Y., Li, X., Guestrin, C., Liang, P., and Hashimoto, T. B. Stanford alpaca: An instruction-following llama model. https: //github.com/tatsu-lab/stanford alpaca, 2023.</note>
+</biblStruct>
+
+<biblStruct coords="11,307.44,126.33,235.00,8.64;11,317.15,138.52,87.17,7.97" xml:id="b32">
+	<monogr>
+		<ptr target="https://github.com/Tencent/AngelSlim"/>
+		<title level="m">AngelSlim</title>
+		<imprint>
+			<publisher>Tencent</publisher>
+			<date type="published" when="2025">2025</date>
+			<biblScope unit="volume">6</biblScope>
+		</imprint>
+	</monogr>
+	<note type="raw_reference">Tencent. AngelSlim, 6 2025. URL https://github.com/ Tencent/AngelSlim.</note>
+</biblStruct>
+
+<biblStruct coords="11,307.44,158.21,235.25,8.64;11,317.40,170.16,225.69,8.64;11,317.40,182.12,224.53,8.64;11,317.40,194.07,180.42,8.64" xml:id="b33">
+	<monogr>
+		<title level="m" type="main">Fastdllm v2: Efficient block-diffusion llm</title>
+		<author>
+			<persName coords=""><forename type="first">C</forename><surname>Wu</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">H</forename><surname>Zhang</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">S</forename><surname>Xue</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">S</forename><surname>Diao</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">Y</forename><surname>Fu</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">Z</forename><surname>Liu</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">P</forename><surname>Molchanov</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">P</forename><surname>Luo</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">S</forename><surname>Han</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">E</forename><surname>Xie</surname></persName>
+		</author>
+		<ptr target="https://arxiv.org/abs/2509.26328.1,3"/>
+		<imprint>
+			<date type="published" when="2025">2025</date>
+		</imprint>
+	</monogr>
+	<note type="raw_reference">Wu, C., Zhang, H., Xue, S., Diao, S., Fu, Y., Liu, Z., Molchanov, P., Luo, P., Han, S., and Xie, E. Fast- dllm v2: Efficient block-diffusion llm, 2025. URL https://arxiv.org/abs/2509.26328. 1, 3</note>
+</biblStruct>
+
+<biblStruct coords="11,307.44,214.00,235.25,8.64;11,317.40,225.96,224.04,8.64;11,317.40,237.91,225.03,8.64;11,317.40,249.87,70.83,8.64" xml:id="b34">
+	<monogr>
+		<title level="m" type="main">Qwen3 technical report</title>
+		<author>
+			<persName coords=""><forename type="first">A</forename><surname>Yang</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">A</forename><surname>Li</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">B</forename><surname>Yang</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">B</forename><surname>Zhang</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">B</forename><surname>Hui</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">B</forename><surname>Zheng</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">B</forename><surname>Yu</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">C</forename><surname>Gao</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">C</forename><surname>Huang</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">C</forename><surname>Lv</surname></persName>
+		</author>
+		<ptr target="https://arxiv.org/abs/2505.09388.1"/>
+		<imprint>
+			<date type="published" when="2025">2025</date>
+		</imprint>
+	</monogr>
+	<note type="raw_reference">Yang, A., Li, A., Yang, B., Zhang, B., Hui, B., Zheng, B., Yu, B., Gao, C., Huang, C., Lv, C., et al. Qwen3 technical report, 2025. URL https://arxiv.org/abs/ 2505.09388. 1, 2</note>
+</biblStruct>
+
+<biblStruct coords="11,307.44,269.79,235.25,8.64;11,317.40,281.75,224.04,8.64;11,317.40,293.52,225.69,8.82;11,317.40,305.48,225.42,8.82;11,317.05,317.61,82.19,8.64" xml:id="b35">
+	<analytic>
+		<title level="a" type="main">Judging llm-as-a-judge with mt-bench and chatbot arena</title>
+		<author>
+			<persName coords=""><forename type="first">L</forename><surname>Zheng</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">W.-L</forename><surname>Chiang</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">Y</forename><surname>Sheng</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">S</forename><surname>Zhuang</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">Z</forename><surname>Wu</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">Y</forename><surname>Zhuang</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">Z</forename><surname>Lin</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">Z</forename><surname>Li</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">D</forename><surname>Li</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">E</forename><surname>Xing</surname></persName>
+		</author>
+	</analytic>
+	<monogr>
+		<title level="j">Advances in neural information processing systems</title>
+		<imprint>
+			<biblScope unit="volume">36</biblScope>
+			<biblScope unit="page" from="46595" to="46623"/>
+			<date type="published" when="2023">2023</date>
+		</imprint>
+	</monogr>
+	<note type="raw_reference">Zheng, L., Chiang, W.-L., Sheng, Y., Zhuang, S., Wu, Z., Zhuang, Y., Lin, Z., Li, Z., Li, D., Xing, E., et al. Judging llm-as-a-judge with mt-bench and chatbot arena. Ad- vances in neural information processing systems, 36: 46595-46623, 2023.</note>
+</biblStruct>
+
+<biblStruct coords="11,307.44,337.54,235.25,8.64;11,317.40,349.49,225.69,8.64;11,317.40,361.45,224.04,8.64;11,317.40,373.40,224.53,8.64;11,317.40,385.60,161.89,7.97" xml:id="b36">
+	<monogr>
+		<title level="m" type="main">Efficient execution of structured language model programs</title>
+		<author>
+			<persName coords=""><forename type="first">L</forename><surname>Zheng</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">L</forename><surname>Yin</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">Z</forename><surname>Xie</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">C</forename><surname>Sun</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">J</forename><surname>Huang</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">C</forename><forename type="middle">H</forename><surname>Yu</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">S</forename><surname>Cao</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">C</forename><surname>Kozyrakis</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">I</forename><surname>Stoica</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">J</forename><forename type="middle">E</forename><surname>Gonzalez</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">C</forename><surname>Barrett</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">Y</forename><surname>Sheng</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><surname>Sglang</surname></persName>
+		</author>
+		<ptr target="https://arxiv.org/abs/2312.07104"/>
+		<imprint>
+			<date type="published" when="2024">2024</date>
+		</imprint>
+	</monogr>
+	<note type="raw_reference">Zheng, L., Yin, L., Xie, Z., Sun, C., Huang, J., Yu, C. H., Cao, S., Kozyrakis, C., Stoica, I., Gonzalez, J. E., Bar- rett, C., and Sheng, Y. Sglang: Efficient execution of structured language model programs, 2024. URL https://arxiv.org/abs/2312.07104.</note>
+</biblStruct>
+
+				</listBibl>
+			</div>
+		</back>
+	</text>
+</TEI>

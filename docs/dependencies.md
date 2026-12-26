@@ -1,10 +1,8 @@
 # 依赖说明
 
-该 skill 的命令行脚本只依赖 Python 标准库。实际交付需要 Agent Runtime 提供可编辑演示文稿生成和独立文案审校能力。
-
 ## 检查命令
 
-从 workspace 根目录运行：
+在工作区根目录运行以下命令，检查 Python 环境和技能随附文件。
 
 ```powershell
 python skills/create-single-page-tech-report/verify_dependencies.py
@@ -12,47 +10,51 @@ python skills/create-single-page-tech-report/verify_dependencies.py
 
 ## 必需与可选依赖
 
-| 类型 | 依赖 | 缺失时的影响 |
+| 类型 | 依赖 | 用途与缺失时的处理 |
 | --- | --- | --- |
-| 必需 | Python 3.10+ | 无法运行依赖自检和 PPTX 结构校验。 |
-| 必需运行能力 | 可创建、编辑和渲染 `.pptx` 的 presentation 工具 | 无法生成并视觉检查可编辑 PowerPoint。 |
-| 必需运行能力 | 可启动无继承上下文子 Agent 的独立委派能力，以及审校子 Agent 可访问的 [固定版本 Humanizer-zh](https://github.com/op7418/Humanizer-zh/blob/f4518a8eab97b8bfebc66a89d34320a89bef6930/SKILL.md) | 无法完成独立中文文案审校，现有产物按草稿交付并说明原因。 |
-| 可选运行能力 | ImageGen | 来源缺少相关原图时不能生成定制位图；可降级为可编辑基础图形。 |
+| 必需 | Python 3.10 或更高版本 | 自检、规范化和结构校验只用标准库。版本不足时升级 Python，并确认 `python` 指向正确的解释器。 |
+| 必需 | 演示文稿制作与渲染能力 | 生成可编辑 PPTX、讲者备注和整页预览。制作环境需能使用微软雅黑与 Arial。 |
+| 必需 | 独立委派能力 | 按顺序启动两位不继承对话上下文的子 Agent，分别负责技术与图形初审、中文定稿。 |
+| 必需 | [固定版 Humanizer-zh](https://github.com/op7418/Humanizer-zh/blob/f4518a8eab97b8bfebc66a89d34320a89bef6930/SKILL.md) | 中文编辑须先通读该版本。无法在线读取时，可用核实过的同版本副本。 |
+| 使用内置预览脚本时必需 | Windows、PowerShell 和本机 Microsoft PowerPoint | `render.ps1` 通过 COM 只读打开文件，导出 `P1.png`。无法使用本机 PowerPoint 时，用其他渲染器复核，并注明未完成 PowerPoint 实测。 |
+| 可选 | ImageGen | 缺少合适原图、需要自绘时用于探索构图。不可用时，直接用可编辑图形表达可核实的关系并说明限制。 |
 
-不需要额外 Python 包、Node.js、浏览器服务或外部网络服务才能运行 `verify_dependencies.py`、`normalize_groupability.py` 和 `validate_single_page_report.py`。
+若独立初审、固定版指南阅读或中文定稿未能完成，现有产物标为草稿并说明原因。
 
 ## 自检实际覆盖
 
-`verify_dependencies.py` 会检查当前 Python 版本，并明确报告 Python 包依赖为零。它不会扫描仓库文件，也不会尝试创建 PPTX。
+`verify_dependencies.py` 检查 Python 版本、辅助脚本、设计说明、色板和参考素材。它读取 `references/layout.md` 中蓝、黄、绿三组色值，并检查 `assets/PPT模板.pptx` 的单页结构、对象边界和实际使用版式的四条边界参考线。缺少文件或参考线时，恢复对应资源后重跑自检。
 
-运行前应由 Agent 确认 presentation 能力、独立委派能力以及审校子 Agent 对固定版本指南的访问。依赖自检脚本会提示 presentation 和 ImageGen 能力，但不探测这些工具、独立委派或指南可访问性。ImageGen 缺失只影响定制位图。
+自检直接读取底稿内部文件，不调用 PowerPoint 或渲染器，也不探测字体、独立委派能力或指南的可访问性。开始制作前应分别确认这些条件。
+
+## 六题前测
+
+在自检命令后加 `--forward-tests` 可同时离线核验实验 27 的三份文本和三份论文解析包。普通制稿不需要下载前测素材。检出后若图片仍是 Git LFS 指针，在本 Skill 子仓执行 `git lfs pull`。
+
+```powershell
+python skills/create-single-page-tech-report/verify_dependencies.py --forward-tests
+python skills/create-single-page-tech-report/forward-tests/check_fixtures.py dflash
+```
+
+第二条命令只核验指定题目的输入。生成与验收流程见子仓的 `forward-tests/README.md` 和 `forward-tests/judge.md`。每题由独立作者制作，冻结成稿后再做独立技术审核和盲读。输入检查通过仅表示素材齐备。
 
 ## 产物校验覆盖
 
-`scripts/normalize_groupability.py` 使用 Python 标准库原子重写 PPTX，删除 slide 对象锁元素中值为 `1` 或 `true` 的 `noGrp`、`noMove`、`noResize`、`noSelect`、`noTextEdit`，并删除与段落默认色完全重复的 run 级颜色。它保留真正的混色强调、与常规编辑无关的锁，以及 master/layout 中的锁。
+`normalize_groupability.py` 清除妨碍选择、移动、缩放、组合或文字编辑的常规对象锁，并移除与段落默认色相同的局部显式 RGB 色值，方便整框改色。实际强调色会保留。它还从内置模板为单页当前版式补回缺失的原生参考线，保留已有参考线。越界对象需另行调整。
 
-颜色清理与校验只识别段落 `pPr/defRPr` 和 run `rPr` 中显式的 `solidFill/srgbClr` RGB 色值；不解析主题色、跨层样式继承或视觉上等价的其他颜色表示。这些情况需人工检查整框改色体验。
+`validate_single_page_report.py` 读取 PPTX 内部结构，检查以下项目。
 
-`scripts/validate_single_page_report.py` 使用 Python 标准库读取 OOXML，检查：
-
-- 文件是可读取的 PPTX ZIP 包。
-- 必需的 PPTX 部件存在。
-- 使用内置底稿或标准宽屏尺寸。
+- 文件可作为 ZIP 包读取，含 `[Content_Types].xml` 和 `ppt/presentation.xml`。页面声明和幻灯片 XML 均为一页，尺寸与内置底稿或标准宽屏一致。
 - 单页所用版式保留四条原生边界线。标题、正文、图片、连线、原生表格和图表的对象框符合底稿参考线。组合内的可见子对象换算到页面坐标检查。`--guides-only` 可单独检查多页稿的画布和指定页边界，允许标题区内的页眉文字和导航，不检查原生参考线是否保存。
-- 演示文稿声明且实际包含恰好 1 个 slide XML。
-- slide 中不存在 PowerPoint `timing` 动画节点。
-- slide 对象中不存在会阻碍常规选择、移动、缩放、组合或文本编辑的活动锁。
-- 文本中不存在与段落默认色重复、会覆盖整框改色的 run 级颜色。
-- 显式换行或包含多个非空段落的文本框已在段落级显式设置 `150%` 行距。
-
-它不会执行完整 OOXML schema 或 PowerPoint 兼容性验证，也不会实际打开 PPTX 或验证用户能否方便地编辑每个对象。它不检查独立文案审校是否完成，也不判断标题语义、事实准确性、字体选择、正文是否小于等于 13 pt、图表是否清晰、页面是否溢出或遮挡。主 Agent 根据审校子 Agent 的反馈确认审校状态，并结合 PPTX 和渲染预览人工复核内容与视觉效果，包括自动换行后的文本是否使用 `150%` 行距。
+- 幻灯片 XML 无动画时序节点或重复的局部文字颜色。形状、图片、连接线和组合没有阻碍常规编辑的活动锁。
+- 幻灯片 XML 中的文本框和表格单元格，若含手动换行或多个非空段落，则检查相应非空段落是否显式使用 `150%` 行距。
+- 按 `references/layout.md` 中的官方色板，页面与所引用原生图表显式使用的蓝、黄、绿 RGB 色值合计不超过三个。同色系的深浅色分别计数，引用图片内的颜色不计。
 
 ## 修复方向
 
-- Python 版本不足：安装 Python 3.10 或更高版本，并确保 `python` 指向该解释器。
-- 缺少 presentation 能力：改用提供 PowerPoint 创建和渲染工具的 Agent Runtime。
-- 缺少独立委派能力或无法访问审校指南时，确认 Runtime 能否启动无继承上下文的子 Agent，以及子 Agent 能否读取固定版本。若仍无法完成审校，将产物标为草稿并报告原因。
-- 缺少 ImageGen：使用原始来源图片或可编辑基础图形，并在交付说明中记录降级。
-- 校验脚本报告页数或动画失败：删除额外页面或动画后重新导出 `.pptx` 并重跑校验。
-- 使用底稿时保持原尺寸 `12196763 × 6858000 EMU`。从零建页也可用标准宽屏 `12192000 × 6858000 EMU`（96 DPI 下为 `1280 × 720 px`）。两种画布使用相同的磅值边界。
-- 校验脚本报告编辑锁或冗余 run 颜色失败：先运行 `normalize_groupability.py`，再重新校验。
+- 按报错中的对象名、方向和磅值修正越界。脚本检查对象几何框，渲染后还要复核实际字形、图表标签、描边、箭头和母版图形。用 PowerPoint 确认原生图表能移动、数据能编辑并随之更新。
+- 尺寸或页数不符时，恢复底稿或标准宽屏单页尺寸并重新导出。检查动画设置，清理编辑锁和重复颜色后重跑校验。
+- 辅色超限时，核对文字、连线、浅底及图表的用色。主题色、明暗变换、自动配色和色板外颜色需人工对照色板复核。
+- 自动折行同样要求 `150%` 行距。打开最终预览，检查字号、断行、遮挡和图表可读性，再用文件副本实测图组移动、文字改色及原生图表数据更新。脚本无法判定证据是否充分、中文是否已定稿或各对象的实际编辑体验。
+
+修订后重新规范化、校验和渲染，命令见[使用方式](./usage.md#命令入口)。

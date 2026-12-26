@@ -1,0 +1,932 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<TEI xmlns="http://www.tei-c.org/ns/1.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xlink="http://www.w3.org/1999/xlink" xml:space="preserve" xsi:schemaLocation="http://www.tei-c.org/ns/1.0 https://raw.githubusercontent.com/kermitt2/grobid/master/grobid-home/schemas/xsd/Grobid.xsd">
+	<teiHeader xml:lang="en">
+		<fileDesc>
+			<titleStmt>
+				<title level="a" type="main">FlashAttention-4: Algorithm and Kernel Pipelining Co-Design for Asymmetric Hardware Scaling</title>
+				<funder>
+					<orgName type="full">Schmidt Sciences</orgName>
+				</funder>
+				<funder ref="#_fGfApKb">
+					<orgName type="full">Google ML and Systems Junior Faculty Awards</orgName>
+				</funder>
+			</titleStmt>
+			<publicationStmt>
+				<publisher/>
+				<availability status="unknown">
+					<licence/>
+				</availability>
+				<date type="published" when="2026-03-05">5 Mar 2026</date>
+			</publicationStmt>
+			<sourceDesc>
+				<biblStruct>
+					<analytic>
+						<author>
+							<persName coords="1,170.26,176.33,62.76,10.48"><forename type="first">Ted</forename><surname>Zadouri</surname></persName>
+							<affiliation key="aff0">
+								<note type="raw_affiliation"><label>1</label> Princeton University</note>
+								<orgName type="institution">Princeton University</orgName>
+							</affiliation>
+							<affiliation key="aff5">
+								<note type="raw_affiliation"><label>6</label> Together AI</note>
+								<orgName type="institution">Together AI</orgName>
+							</affiliation>
+						</author>
+						<author>
+							<persName coords="1,264.18,176.33,108.99,10.48"><forename type="first">Markus</forename><surname>Hoehnerbach</surname></persName>
+							<affiliation key="aff1">
+								<note type="raw_affiliation"><label>2</label> Meta</note>
+								<address>
+									<settlement>Meta</settlement>
+								</address>
+							</affiliation>
+						</author>
+						<author>
+							<persName coords="1,397.74,176.33,46.98,10.48"><forename type="first">Jay</forename><surname>Shah</surname></persName>
+							<affiliation key="aff2">
+								<note type="raw_affiliation"><label>3</label> Colfax Research</note>
+								<orgName type="institution">Research</orgName>
+								<address>
+									<settlement>Colfax</settlement>
+								</address>
+							</affiliation>
+						</author>
+						<author>
+							<persName coords="1,196.68,190.28,58.04,10.48"><forename type="first">Timmy</forename><surname>Liu</surname></persName>
+							<affiliation key="aff3">
+								<note type="raw_affiliation"><label>4</label> NVIDIA</note>
+								<orgName type="institution">NVIDIA</orgName>
+							</affiliation>
+						</author>
+						<author>
+							<persName coords="1,275.06,190.28,74.14,10.48"><forename type="first">Vijay</forename><surname>Thakkar</surname></persName>
+							<affiliation key="aff1">
+								<note type="raw_affiliation"><label>2</label> Meta</note>
+								<address>
+									<settlement>Meta</settlement>
+								</address>
+							</affiliation>
+							<affiliation key="aff4">
+								<note type="raw_affiliation"><label>5</label> Georgia Tech</note>
+								<orgName type="institution">Georgia Tech</orgName>
+							</affiliation>
+						</author>
+						<author>
+							<persName coords="1,376.12,190.28,39.83,10.48"><forename type="first">Tri</forename><surname>Dao</surname></persName>
+							<affiliation key="aff0">
+								<note type="raw_affiliation"><label>1</label> Princeton University</note>
+								<orgName type="institution">Princeton University</orgName>
+							</affiliation>
+							<affiliation key="aff5">
+								<note type="raw_affiliation"><label>6</label> Together AI</note>
+								<orgName type="institution">Together AI</orgName>
+							</affiliation>
+						</author>
+						<title level="a" type="main">FlashAttention-4: Algorithm and Kernel Pipelining Co-Design for Asymmetric Hardware Scaling</title>
+					</analytic>
+					<monogr>
+						<imprint>
+							<date type="published" when="2026-03-05">5 Mar 2026</date>
+						</imprint>
+					</monogr>
+					<idno type="MD5">9582E48B3F484AB1AD3D58605BF3BCDB</idno>
+					<idno type="arXiv">arXiv:2603.05451v1[cs.CL]</idno>
+				</biblStruct>
+			</sourceDesc>
+		</fileDesc>
+		<encodingDesc>
+			<appInfo>
+				<application version="0.8.2" ident="GROBID" when="2026-11-26T12:23+0000">
+					<desc>GROBID - A machine learning software for extracting information from scholarly documents</desc>
+					<label type="revision">a91ee48</label>
+					<label type="parameters">startPage=-1, endPage=-1, consolidateCitations=0, consolidateHeader=0, consolidateFunders=0, includeRawAffiliations=true, includeRawCitations=true, includeRawCopyrights=true, generateTeiIds=false, generateTeiCoordinates=[persName, figure, ref, biblStruct, formula, s], sentenceSegmentation=true, flavor=null</label>
+					<ref target="https://github.com/kermitt2/grobid"/>
+				</application>
+			</appInfo>
+		</encodingDesc>
+		<profileDesc>
+			<abstract>
+<div xmlns="http://www.tei-c.org/ns/1.0"><p><s coords="1,114.22,276.14,398.71,8.74;1,99.27,288.10,237.75,8.74">Attention, as a core layer of the ubiquitous Transformer architecture, is the bottleneck for large language models and long-context applications.</s><s coords="1,343.13,288.10,169.59,9.30;1,99.27,300.05,413.82,8.74;1,99.27,312.01,129.70,8.74">While FlashAttention-3 optimized attention for Hopper GPUs through asynchronous execution and warp specialization, it primarily targets the H100 architecture.</s><s coords="1,233.42,312.01,280.96,8.74;1,99.27,323.96,413.46,8.74;1,99.27,335.92,413.66,8.74;1,99.27,347.87,413.46,8.74;1,99.27,359.83,49.97,8.74">The AI industry has rapidly transitioned to deploying Blackwellbased systems such as the B200 and GB200, which exhibit fundamentally different performance characteristics due to asymmetric hardware scaling: tensor core throughput doubles while other functional units (shared memory bandwidth, exponential units) scale more slowly or remain unchanged.</s><s coords="1,154.07,359.83,358.65,8.74;1,99.27,371.78,413.65,8.74;1,99.27,383.74,413.45,8.74;1,99.27,395.69,413.45,8.74;1,99.27,407.65,263.91,8.74">We develop several techniques to address these shifting bottlenecks on Blackwell GPUs: (1) redesigned pipelines that exploit fully asynchronous MMA operations and larger tile sizes, (2) software-emulated exponential and conditional softmax rescaling that reduces non-matmul operations, and (3) leveraging tensor memory and the 2-CTA MMA mode to reduce shared memory traffic and atomic adds in the backward pass.</s><s coords="1,367.60,407.65,146.50,8.74;1,99.27,419.60,413.45,9.30;1,99.27,431.56,323.77,8.74">We demonstrate that our method, FlashAttention-4, achieves up to 1.3× speedup over cuDNN 9.13 and 2.7× over Triton on B200 GPUs with BF16, reaching up to 1613 TFLOPs/s (71% utilization).</s><s coords="1,427.51,431.56,85.22,8.74;1,99.27,443.51,414.84,9.30;1,99.27,455.47,413.45,8.74;1,98.91,467.42,151.52,8.74">Beyond algorithmic innovations, we implement FlashAttention-4 entirely in CuTe-DSL embedded in Python, achieving 20-30× faster compile times compared to traditional C++ template-based approaches while maintaining full expressivity.</s></p></div>
+			</abstract>
+		</profileDesc>
+	</teiHeader>
+	<facsimile>
+		<surface n="1" ulx="0.0" uly="0.0" lrx="612.0" lry="792.0"/>
+		<surface n="2" ulx="0.0" uly="0.0" lrx="612.0" lry="792.0"/>
+		<surface n="3" ulx="0.0" uly="0.0" lrx="612.0" lry="792.0"/>
+		<surface n="4" ulx="0.0" uly="0.0" lrx="612.0" lry="792.0"/>
+		<surface n="5" ulx="0.0" uly="0.0" lrx="612.0" lry="792.0"/>
+		<surface n="6" ulx="0.0" uly="0.0" lrx="612.0" lry="792.0"/>
+		<surface n="7" ulx="0.0" uly="0.0" lrx="612.0" lry="792.0"/>
+		<surface n="8" ulx="0.0" uly="0.0" lrx="612.0" lry="792.0"/>
+		<surface n="9" ulx="0.0" uly="0.0" lrx="612.0" lry="792.0"/>
+		<surface n="10" ulx="0.0" uly="0.0" lrx="612.0" lry="792.0"/>
+		<surface n="11" ulx="0.0" uly="0.0" lrx="612.0" lry="792.0"/>
+		<surface n="12" ulx="0.0" uly="0.0" lrx="612.0" lry="792.0"/>
+		<surface n="13" ulx="0.0" uly="0.0" lrx="612.0" lry="792.0"/>
+		<surface n="14" ulx="0.0" uly="0.0" lrx="612.0" lry="792.0"/>
+		<surface n="15" ulx="0.0" uly="0.0" lrx="612.0" lry="792.0"/>
+		<surface n="16" ulx="0.0" uly="0.0" lrx="612.0" lry="792.0"/>
+		<surface n="17" ulx="0.0" uly="0.0" lrx="612.0" lry="792.0"/>
+		<surface n="18" ulx="0.0" uly="0.0" lrx="612.0" lry="792.0"/>
+		<surface n="19" ulx="0.0" uly="0.0" lrx="612.0" lry="792.0"/>
+		<surface n="20" ulx="0.0" uly="0.0" lrx="612.0" lry="792.0"/>
+	</facsimile>
+	<text xml:lang="en">
+		<body>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head n="1">Introduction</head><p><s coords="1,71.61,512.93,468.39,9.57;1,72.00,526.48,381.60,9.57">The Transformer architecture <ref type="bibr" coords="1,220.69,512.93,17.09,9.57" target="#b26">[27]</ref> continues to serve as the primary backbone for nearly all AI applications, from large language models <ref type="bibr" coords="1,264.94,526.48,11.39,9.57" target="#b1">[2]</ref> to vision <ref type="bibr" coords="1,322.68,526.48,11.40,9.57" target="#b7">[8]</ref> and multimodal systems.</s><s coords="1,458.32,526.48,83.19,9.57;1,72.00,540.03,468.00,9.57;1,72.00,553.58,384.94,9.57">For Transformers, the attention mechanism constitutes the primary computational bottleneck, with self-attention scores computed between queries and keys exhibiting quadratic scaling in sequence length.</s><s coords="1,461.51,553.58,78.50,9.57;1,72.00,567.13,469.52,9.57;1,72.00,580.68,356.63,9.57">Scaling attention to longer contexts unlocks new capabilities such as reasoning over multiple documents <ref type="bibr" coords="1,503.00,567.13,17.09,9.57" target="#b9">[10,</ref><ref type="bibr" coords="1,524.43,567.13,12.82,9.57" target="#b23">24]</ref>, modeling entire codebases <ref type="bibr" coords="1,196.62,580.68,15.85,9.57" target="#b21">[22]</ref>, and processing high-resolution videos <ref type="bibr" coords="1,397.01,580.68,11.40,9.57" target="#b2">[3,</ref><ref type="bibr" coords="1,411.78,580.68,12.64,9.57" target="#b10">11]</ref>.</s><s coords="1,433.39,580.68,106.83,9.57;1,72.00,594.23,468.29,9.57;1,72.00,607.77,99.04,9.57">Meanwhile, accelerator hardware continues to evolve rapidly <ref type="bibr" coords="1,248.28,594.23,15.88,9.57" target="#b18">[19]</ref>, with each generation delivering substantially higher peak compute throughput.</s><s coords="1,175.80,607.77,364.20,9.57;1,72.00,621.32,467.99,9.57;1,72.00,634.87,468.00,9.57;1,72.00,648.42,46.73,9.57">However, this evolution is asymmetric: while matrix multiplication units scale aggressively, other functional units such as memory bandwidth and specialized compute units scale more slowly, creating increasingly unbalanced hardware pipelines that demand careful algorithmic co-design.</s></p><p><s coords="1,88.94,661.97,451.06,9.57;1,72.00,675.52,332.67,9.57">This has generated sustained interest in making attention faster through algorithmic innovations that deeply integrate knowledge of GPU hardware characteristics.</s><s coords="1,414.59,675.52,125.41,9.57;1,72.00,689.07,468.00,10.18;2,72.00,75.51,141.39,9.57">Dao et al. <ref type="bibr" coords="1,471.20,675.52,11.52,9.57" target="#b5">[6]</ref> introduced FlashAttention, which eliminates intermediate reads/writes to slow global memory through novel tiling and kernel fusion.</s><s coords="2,218.24,75.51,321.98,10.18;2,72.00,89.06,289.48,9.57">Dao <ref type="bibr" coords="2,241.13,75.51,11.52,9.57" target="#b4">[5]</ref> restructured this as FlashAttention-2 to parallelize over the sequence length dimension, improving GPU occupancy.</s><s coords="2,366.86,89.06,173.13,9.57;2,72.00,102.61,468.00,10.18;2,71.61,116.16,250.60,9.57">Shah et al. <ref type="bibr" coords="2,423.43,89.06,16.97,9.57" target="#b22">[23]</ref> further adapted the algorithm for Hopper GPUs as FlashAttention-3, exploiting asynchronous execution through warp specialization and incorporating FP8 support.</s><s coords="2,327.07,116.16,212.93,9.57;2,72.00,129.71,468.00,9.57;2,72.00,143.25,468.00,9.57;2,72.00,156.80,143.81,9.57">Recent work has also explored low-precision attention: SageAttention <ref type="bibr" coords="2,196.19,129.71,17.06,9.57" target="#b12">[13]</ref> achieves speedups through INT8 quantization, SageAttention2 <ref type="bibr" coords="2,522.94,129.71,17.06,9.57" target="#b11">[12]</ref> extends this with INT4/FP8 quantization, and SageAttention3 <ref type="bibr" coords="2,371.92,143.25,16.87,9.57" target="#b13">[14]</ref> demonstrates FP4 quantization on Blackwell consumer GPUs.</s><s coords="2,220.66,156.80,319.34,9.57;2,72.00,170.35,252.10,9.57">However, these approaches primarily target consumer GPUs, while most AI compute is deployed on datacenter GPUs.</s><s coords="2,330.90,170.35,209.50,10.18;2,72.00,183.90,468.00,9.57;2,72.00,197.45,468.00,9.57;2,72.00,211.00,393.32,9.57">Meanwhile, FlashAttention-3 primarily targets the NVIDIA Hopper H100 architecture, while the AI industry has rapidly transitioned to deploying Blackwell-based datacenter systems <ref type="bibr" coords="2,292.39,197.45,16.91,9.57" target="#b18">[19]</ref> such as the B200 and GB200, which represent a new generation of GPUs with fundamentally different performance characteristics.</s></p><p><s coords="2,88.94,224.55,401.85,9.57">A critical trend in accelerator evolution is the asymmetric scaling of hardware units.</s><s coords="2,495.68,224.55,44.32,9.57;2,72.00,238.10,467.99,9.57;2,71.72,251.65,468.29,9.57;2,72.00,265.20,402.34,9.57">Although Blackwell B200 doubles the tensor core throughput compared to Hopper H100 (2.25 PFLOPS vs. 1 PFLOPS for FP16/BF16), other functional units (shared memory bandwidth, exponential units, and integer/floating point ALUs) scale more slowly or remain unchanged.</s><s coords="2,483.02,265.20,58.50,9.57;2,72.00,278.75,202.91,9.57">As a result, non-MMA resources emerge as bottlenecks.</s><s coords="2,279.73,278.75,260.57,9.57;2,72.00,292.30,468.00,9.57;2,72.00,305.84,397.89,9.57">Our roofline analysis (Sections 3.1 and 3.2) reveals that for typical attention workloads on Blackwell, surprisingly, shared memory traffic and exponential operations now dominate execution time, exceeding MMA compute by 25-60%.</s><s coords="2,478.75,305.84,62.76,9.57;2,72.00,319.39,468.22,9.57;2,72.00,332.94,469.52,9.57;2,72.00,346.49,355.53,9.57">Additionally, Blackwell introduces new architectural features: 256 KB of tensor memory (TMEM) per SM for storing intermediate tensor core results, 128×128 MMA tiles (double the area of Hopper's 64×128), and fully asynchronous tensor core operations that write directly to TMEM.</s><s coords="2,430.84,346.49,109.17,9.57;2,72.00,360.04,468.00,9.57;2,72.00,373.59,374.94,9.57">Simply porting existing attention algorithms to this new hardware either leaves significant performance on the table or is impossible due to lack of forward compatibility for Hopper MMA instructions.</s></p><p><s coords="2,88.94,387.14,451.07,10.18;2,72.00,400.69,401.60,9.57">To this end, we propose FlashAttention-4, which co-designs the algorithm and kernel implementation to address the shifting bottlenecks in modern GPU architectures.</s><s coords="2,480.02,400.69,59.99,9.57;2,72.00,414.24,468.00,9.57;2,72.00,427.79,244.73,9.57">Rather than treating hardware as a uniform compute resource, we explicitly identify and mitigate bottlenecks in non-matmul units through algorithmic innovations:</s></p><p><s coords="2,72.00,444.29,468.01,9.60;2,85.94,457.87,454.06,9.57;2,85.94,471.42,454.46,9.57;2,85.94,484.97,52.52,9.57">1. Redesigned pipeline for maximum overlap: We develop new software pipelines for both forward and backward passes that exploit Blackwell's fully asynchronous MMA operations and larger tile sizes to maximize overlap between tensor cores, softmax computation, and memory operations.</s></p><p><s coords="2,72.00,502.97,469.83,9.60;2,85.94,516.55,454.06,9.57;2,85.94,530.10,114.13,9.57">2. Exponential unit bottleneck mitigation: For the forward pass, we implement softwareemulated exponential functions using polynomial approximation on FMA units, increasing exponential throughput.</s><s coords="2,204.92,530.10,335.48,9.57;2,85.94,543.65,97.45,9.57">We also introduce conditional softmax rescaling that skips unnecessary rescaling operations.</s></p><p><s coords="2,72.00,561.65,468.00,9.60;2,85.94,575.23,279.54,9.57">3. Shared memory traffic reduction: For the backward pass, we leverage tensor memory to store more intermediate results, reducing shared memory traffic.</s><s coords="2,370.33,575.23,170.08,9.57;2,85.94,588.78,454.46,9.57;2,85.94,602.33,456.18,9.57">We also leverage Blackwell's 2-CTA MMA mode, so each CTA stages and loads half of operand B to further reduce shared memory traffic, which we exploit to restructure the dQ step to halve the number of atomic reductions.</s><s coords="2,85.38,615.88,454.62,9.57;2,85.94,629.43,291.18,9.57">We also implement a deterministic execution mode with minimal performance overhead, enabling reproducible training for reinforcement learning applications.</s></p></div>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head n="4.">Improved scheduling and resource allocation:</head><p><s coords="2,336.56,647.46,203.45,9.57;2,85.94,661.01,454.58,9.57">We develop new CTA scheduling strategies and register allocation schemes tailored to Blackwell's resource constraints and larger tile sizes.</s></p><p><s coords="2,88.94,677.55,451.40,10.18;2,72.00,691.10,469.83,9.57;2,72.00,704.65,242.18,9.57">Beyond algorithmic innovations, we implement FlashAttention-4 entirely in CuTe-DSL embedded in Python, achieving 20-30× faster compile times compared to traditional C++ templatebased approaches while maintaining full expressivity.</s><s coords="2,318.66,704.65,221.56,9.57;3,72.00,75.51,468.41,9.57;3,72.00,89.06,399.94,9.57">This framework significantly improves developer productivity and lowers the barrier to entry, enabling researchers to rapidly prototype and deploy new attention variants without deep expertise in C++ template metaprogramming.</s></p><p><s coords="3,88.94,102.61,451.07,10.18;3,72.00,116.16,468.00,9.57;3,72.00,129.71,468.00,9.57;3,72.00,143.25,468.42,10.18;3,72.00,156.80,244.45,9.57">To empirically validate our method, we benchmark FlashAttention-4 on the B200 GPU and show that (1) BF16 achieves up to 1.3× speedup over cuDNN and 2.7× over the Triton implementation, (2) we achieve near-peak utilization on the shifted bottleneck resources, reaching up to ∼1600 TFLOPS (71% theoretical max), and (3) for large sequence lengths, FlashAttention-4 outperforms alternative attention implementations.</s></p><p><s coords="3,88.94,170.35,451.06,10.18;3,72.00,183.90,407.64,9.57">We open source FlashAttention-4 with a permissive license and are working to integrate it with popular libraries to benefit the largest number of researchers and developers.</s><s coords="3,484.48,183.90,55.52,9.57;3,72.00,197.45,54.55,9.57;3,72.00,217.64,8.07,12.62;3,96.21,217.64,84.20,12.62">The code is available at <ref type="url" coords="3,130.18,198.24,401.90,9.09" target="https://github.com/Dao-AILab/flash-attention/tree/main/flash_attn/cute">https://github.com/Dao-AILab/flash-attention/tree/main/flash_attn/cute</ref> 2 Background</s></p></div>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head n="2.1">Multi-Head Attention</head><p><s coords="3,72.00,260.20,78.34,10.21;3,150.34,258.28,18.52,6.99;3,172.85,260.24,367.15,9.57;3,72.00,273.78,251.92,9.57">Let Q, K, V ∈ R N ×d be the query, key and value input sequences associated to a single head, where N is the sequence length and d is the head dimension.</s><s coords="3,328.66,273.75,132.76,10.21;3,461.42,271.83,18.52,6.99;3,483.76,273.78,56.24,9.57;3,72.00,287.33,12.79,9.57">The attention output O ∈ R N ×d is computed as:</s></p><formula xml:id="formula_0" coords="3,244.24,308.22,123.53,48.77">S = αQK ⊤ ∈ R N ×N , P = softmax(S) ∈ R N ×N , O = PV ∈ R N ×d ,</formula><p><s coords="3,71.61,371.88,227.37,9.57;3,298.97,362.58,9.09,9.57;3,308.07,371.88,109.04,9.57">where softmax is applied row-wise and α = 1/ √ d is the scaling factor.</s><s coords="3,423.31,371.88,116.98,9.57;3,72.00,385.39,198.92,9.60">In practice, we subtract rowmax(S) from S for numerical stability.</s><s coords="3,275.79,385.43,264.21,9.57;3,72.00,398.97,415.72,9.57">For multi-head attention (MHA), each head has its own set of projections, and this computation parallelizes across multiple heads and batches.</s></p><p><s coords="3,88.94,412.49,129.84,10.21;3,218.77,410.57,18.52,6.99;3,237.78,412.52,122.21,9.57">Given output grad dO ∈ R N ×d , the backward computes:</s></p><formula xml:id="formula_1" coords="3,231.22,433.41,149.57,46.69">dV = P ⊤ dO, dP = dOV ⊤ , dS = dsoftmax(dP), dQ = αdSK, dK = αdS ⊤ Q,</formula><p><s coords="3,71.61,494.90,353.48,9.60;3,425.08,492.98,6.59,6.99;3,432.17,494.93,109.95,9.57">where dsoftmax(dP) denotes row-wise softmax gradient ds = (diag(p) -pp ⊤ )dp for p = softmax(s).</s></p></div>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head n="2.2">GPU Hardware Characteristics and Execution Model</head><p><s coords="3,71.44,531.77,468.56,10.18;3,72.00,545.32,302.09,9.57">We describe the aspects of the GPU's execution model relevant for FlashAttention-4, with a focus on the NVIDIA Blackwell architecture (B200 &amp; GB200).</s><s coords="3,378.97,545.32,161.03,9.57;3,72.00,558.86,414.84,10.18">We highlight key differences from the prior Hopper architecture that motivate the optimizations in FlashAttention-4.</s></p><p><s coords="3,72.00,577.02,468.00,9.60;3,72.00,590.61,196.90,9.57">Memory hierarchy: The GPU's memories are organized as a hierarchy of data locales, with capacity inversely related to bandwidth.</s><s coords="3,275.02,590.61,264.98,9.57;3,72.00,604.16,354.35,9.57">Global memory (GMEM), also known as HBM, is the off-chip DRAM that is accessible to all streaming multiprocessors (SMs).</s><s coords="3,431.20,604.16,108.80,9.57;3,72.00,617.71,207.40,9.57">Data from GMEM are transparently cached in an on-chip L2 cache.</s><s coords="3,284.09,617.71,257.43,9.57;3,72.00,631.25,314.97,9.57">Next, each SM contains a small, programmer-managed, highly banked cache called shared memory (SMEM) on the chip.</s><s coords="3,391.81,631.25,148.19,9.57;3,71.61,644.80,77.58,9.57">Lastly, there is the register file within each SM.</s><s coords="3,88.94,658.35,451.07,9.57;3,72.00,671.90,470.12,9.57">Blackwell introduces a new memory level called tensor memory (TMEM), a 256 KB on-chip memory per SM specifically designed for storing intermediate results of tensor core operations.</s><s coords="3,72.00,685.45,469.52,9.57;3,72.00,699.00,468.29,9.57;3,72.00,712.55,95.51,9.57">Unlike shared memory, TMEM is warp-synchronous and tightly coupled with the tensor cores, enabling the matrix multiply-accumulate (MMA) units to write outputs directly to TMEM without consuming registers.</s><s coords="3,172.39,712.55,367.61,9.57;4,72.00,75.51,113.99,9.57">This alleviates the extreme register pressure that plagued Hopper kernels and enables larger tile sizes.</s><s coords="4,190.84,75.51,349.45,9.57;4,72.00,89.06,357.09,9.57">TMEM is allocated in 32-column (16 KB) granules and requires explicit programmer management for allocation, deallocation, and data movement.</s></p><p><s coords="4,72.00,107.23,468.00,9.60;4,72.00,120.81,140.20,9.57">Thread hierarchy: The GPU's programming model is organized around logical groupings of execution units called threads.</s><s coords="4,216.78,120.81,323.22,9.57;4,72.00,134.36,406.92,9.57">From the finest to the coarsest level, the thread hierarchy is comprised of threads, warps (32 threads), warpgroups (4 contiguous warps), threadblocks (i.e.</s><s coords="4,484.34,134.36,55.66,9.57;4,72.00,147.91,262.31,9.57">cooperative thread arrays or CTAs), threadblock clusters, and grids.</s><s coords="4,339.08,147.91,200.93,9.57;4,72.00,161.46,417.67,9.57">Threads in the same CTA are co-scheduled on the same SM, and CTAs in the same cluster are co-scheduled on the same GPC.</s><s coords="4,494.02,161.46,45.98,9.57;4,72.00,175.01,468.00,9.57;4,70.72,188.56,123.42,9.57">SMEM is directly addressable by all threads within a CTA, whereas each thread has at most 256 registers (RMEM) private to itself.</s></p><p><s coords="4,72.00,206.73,468.00,9.60;4,72.00,220.32,347.74,9.57">Tensor cores and increased asynchrony: Blackwell features fifth-generation tensor cores that operate on tiles significantly larger than in previous architectures.</s><s coords="4,425.70,220.32,114.31,9.57;4,72.00,233.87,470.11,9.57">Each MMA tensor core instruction processes 128 × N tiles (typically N = 128 or 256), compared to 64 × N on Hopper.</s><s coords="4,72.00,247.42,468.22,9.57;4,72.00,260.96,122.56,9.57">Crucially, Blackwell MMAs write their output directly to TMEM asynchronously, whereas Hopper MMAs write to registers.</s><s coords="4,199.81,260.96,340.19,9.57;4,72.00,274.51,355.88,9.57">This full asynchrony enables better overlap between computation and other operations, as the MMA units no longer block on register writeback.</s></p><p><s coords="4,88.94,288.06,451.47,9.57;4,72.00,301.61,469.92,9.57">Hardware support for asynchrony allows for warp-specialized kernels, where the warps of a CTA are divided into producer or consumer roles that only ever issue data movement or computation <ref type="bibr" coords="4,527.54,301.61,10.79,9.57" target="#b0">[1]</ref>.</s></p><p><s coords="4,72.00,319.79,468.21,9.60;4,71.61,333.37,468.39,9.57;4,72.00,346.92,241.69,9.57">2-CTA tensor core: Blackwell supports a 2-CTA tensor core MMA mode in which a CTA pair within the same thread block cluster cooperatively executes a single MMA, allowing the operation to read and write tensor memory from both CTAs.</s><s coords="4,318.56,346.92,221.73,9.57;4,72.00,360.47,399.65,9.57">One thread in the pair initiates the MMA, but the peer CTA must be launched and remain active while the operation is in flight.</s><s coords="4,476.49,360.47,63.51,9.57;4,72.00,374.02,468.28,9.57;4,72.00,387.57,468.00,9.57;4,72.00,401.12,468.00,9.57;4,72.00,414.66,404.33,9.57">Compared to single CTA MMAs that limit the dimension M to 128, the paired mode supports M = 128 or 256 by partitioning the A tile and the accumulator across the pair in dimension M and partitioning the B tile across the two CTAs in dimension N so that each CTA stages only half of B in its own shared memory while the hardware consumes the combined B tile during the multiply.</s><s coords="4,481.13,414.66,58.87,9.57;4,72.00,428.21,468.40,9.57;4,72.00,441.76,468.22,9.57;4,72.00,455.31,312.51,9.57">This reduces redundant shared memory capacity and bandwidth, but since these operations touch tensor memory across the CTA pair, kernels must launch CTAs in fixed pairs and use a consistent 2-CTA mode for tensor memory and tensor core operations throughout the kernel.</s></p></div>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head>Shifting bottlenecks:</head><p><s coords="4,196.60,473.52,343.40,9.57;4,72.00,487.07,169.98,9.57">A key trend reflected in Blackwell is that tensor core throughput scales faster than other functional units.</s><s coords="4,250.61,487.07,289.69,9.57;4,72.00,500.62,468.00,9.57;4,72.00,514.17,358.26,9.57">Blackwell doubles the FP16/BF16 tensor core throughput compared to Hopper (2.25 PFLOPS <ref type="bibr" coords="4,240.72,500.62,16.85,9.57" target="#b18">[19]</ref> vs 1 PFLOPS <ref type="bibr" coords="4,326.38,500.62,16.85,9.57" target="#b16">[17]</ref> per GPU), but shared memory bandwidth and exponential unit throughput remain unchanged or scale more slowly.</s><s coords="4,436.07,514.17,103.92,9.57;4,72.00,527.72,468.00,9.57;4,72.00,541.27,178.67,9.57">This imbalance shifts the performance bottleneck away from matrix multiplication toward shared memory traffic and non-matmul operations like softmax.</s><s coords="4,255.60,541.27,284.39,9.57;4,72.00,554.81,468.28,9.57;4,72.00,568.36,46.24,9.57">As our roofline analysis in Sections 3.1 and 3.2 shows, this requires careful kernel design to maximize overlap between MMA operations and these bottleneck resources.</s></p><p><s coords="4,88.94,581.91,415.29,9.57">The throughput of several hardware components on B200 (and GB200) is listed below.</s><s coords="4,72.00,595.46,468.27,9.57;4,85.94,609.01,136.86,9.57">1. Tensor cores: The BF16 MMA has a throughput of 8192 ops / clock / SM, doubled from 4096 ops / clock / SM of Hopper.</s><s coords="4,227.64,609.01,312.63,9.57;4,85.94,622.56,338.67,9.57">This can be derived from the theoretical maximum FLOPS: 2.25 PFLOPS / 1850 Mhz clock speed / 148 SMs = 8192 ops / clock / SM.</s></p><p><s coords="4,72.00,640.46,98.87,9.57">2. Exponential unit.</s><s coords="4,175.76,640.46,365.88,9.57;4,85.94,654.01,179.97,9.57">The multifunction unit (MUFU) on B200 and GB200 can perform 16 ops / clock / SM, the same as Hopper <ref type="bibr" coords="4,245.77,654.01,16.11,9.57" target="#b17">[18]</ref>.</s><s coords="4,270.75,654.01,269.24,9.57;4,85.94,667.56,454.06,9.57;4,85.94,681.10,106.39,9.57">We note that B300 and GB300 GPUs have doubled the exponential throughput to 32 ops / clock / SM, though these GPUs are not yet widely available at the time of writing.</s></p><p><s coords="4,72.00,699.00,468.40,9.57;4,85.94,712.55,117.33,9.57">3. SMEM: the read throughput is 128 bytes / clock / SM, the same as Hopper, as measured by microbenchmarking <ref type="bibr" coords="4,183.27,712.55,16.00,9.57" target="#b14">[15]</ref>.</s></p><p><s coords="5,71.44,75.51,468.55,9.57;5,72.00,89.06,252.65,9.57">We see that the MMA throughput on Blackwell has doubled compared to Hopper, but other hardware units do not necessarily get faster at the same rate.</s><s coords="5,330.33,89.06,209.88,9.57;5,72.00,102.61,468.40,9.57;5,72.00,116.16,374.42,9.57">This reflects a broader trend in accelerator design: increasing the throughput of the most important components (typically matrix multiply units) to get higher performance under similar power / silicon area constraint.</s></p><p><s coords="5,72.00,136.39,8.07,12.62;5,96.21,136.39,72.58,12.62">3 Algorithm</s></p></div>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head n="3.1">Attention forward pass</head><p><s coords="5,71.44,177.87,468.56,9.57;5,72.00,191.42,468.00,10.18;5,72.00,204.97,391.28,9.57">We first do a roofline analysis to show the bottlenecks of attention forward pass, which motivates our new pipeline design, as well as changes in the FlashAttention algorithm to increase the throughput of the exponential unit and avoid most of the softmax rescaling steps.</s></p></div>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head n="3.1.1">Feeds and Speeds</head><p><s coords="5,71.44,241.46,468.55,9.57;5,72.00,255.01,468.00,9.57;5,72.00,268.56,21.98,9.57">We provide intuition for our kernel design and optimizations by first analyzing the roofline, based on the throughput of the matmul units (tensor cores), shared memory (smem), and exponential unit.</s><s coords="5,98.77,268.56,442.75,9.57;5,72.00,282.11,269.97,9.57">We note that this is a simplified analysis that does not consider all resources in the GPU (e.g., floating point math, register bandwidth, L2 bandwidth).</s><s coords="5,346.82,282.11,193.23,9.57">Nevertheless, it can identify bottlenecks.</s></p><p><s coords="5,88.94,295.62,451.07,9.60;5,72.00,309.20,135.10,9.57">Let the shape of the tile along the length dimension of the sequence of Q and K be M × N , and let the head dimension be d.</s><s coords="5,211.97,309.20,328.44,9.57;5,72.00,322.75,133.69,9.57">We analyze the compute and memory traffic requirements to identify the performance bottleneck.</s><s coords="5,72.00,336.27,87.19,9.60">MMA compute.</s><s coords="5,164.08,336.30,375.92,9.57;5,72.00,349.85,61.40,9.57">The forward pass performs two matrix multiply-accumulate (MMA) operations per iteration:</s></p><formula xml:id="formula_2" coords="5,72.00,347.90,470.11,25.07">QK ⊤ (computing M × N output from M × d and d × N inputs) and PV (computing M × d output from M × N and N × d inputs). Each MMA requires 2M N d floating-point operations.</formula><p><s coords="5,71.44,376.95,396.82,9.57">With a tensor core throughput of 8192 FLOPs per cycle, the total compute time is</s></p><formula xml:id="formula_3" coords="5,249.59,391.63,291.69,24.43">T MMA = 4M N d 8192 cycles.<label>(1)</label></formula><p><s coords="5,72.00,419.62,130.49,9.60">Shared memory traffic.</s><s coords="5,209.25,419.66,330.75,9.57;5,72.00,433.20,171.75,9.57;5,243.74,431.25,6.59,6.99;5,250.83,433.20,289.17,9.57;5,72.00,446.75,328.66,9.57">Of the two MMAs, one is shared-shared (SS) where both operands are read from shared memory (QK ⊤ ), while the other is tensor-shared (TS) where operand A is read from tensor memory and operand B from shared memory (PV).</s><s coords="5,405.54,446.75,134.46,9.57;5,72.00,460.30,468.40,9.57;5,72.00,473.85,58.47,9.57">Since each MMA instruction operates on tiles of size 128 × 128, computing an M × N output requires ⌈M/128⌉ × ⌈N/128⌉ MMA instructions.</s><s coords="5,135.32,473.85,404.68,9.57;5,72.00,487.40,113.76,9.57">Crucially, when multiple MMA instructions are needed, the shared memory operands are read multiple times.</s></p><p><s coords="5,88.94,500.92,38.44,9.60;5,127.38,499.00,6.59,6.99;5,138.10,500.95,403.42,9.57;5,72.00,514.47,301.41,9.60;5,373.41,512.55,6.59,6.99;5,384.47,514.50,103.63,9.57">For QK ⊤ (SS), computing the M × N output requires ⌈M/128⌉ × ⌈N/128⌉ MMA instructions, each reading a 128 × d chunk of Q and a d × 128 chunk of K ⊤ from shared memory.</s><s coords="5,493.98,514.50,46.02,9.57;5,72.00,528.05,470.12,9.57">The total shared memory reads are ⌈M/128⌉ × ⌈N/128⌉ × (128d + 128d) = ⌈M/128⌉⌈N/128⌉ × 256d elements.</s><s coords="5,72.00,541.57,468.00,9.60;5,72.00,555.11,470.12,9.60">For PV (TS), computing the M × d output requires ⌈M/128⌉ × ⌈d/128⌉ MMA instructions, each reading a N × 128 chunk of V from shared memory, totaling ⌈M/128⌉ × ⌈d/128⌉ × 128N elements.</s><s coords="5,71.60,568.70,404.42,9.57">At 2 bytes per element (bf16) and 128 bytes per cycle bandwidth, the shared memory</s></p><formula xml:id="formula_4" coords="5,72.00,568.70,469.28,40.85">(T smem ) read time is = 2 M 128 N 128 256d + 2 M 128 d 128 128N = 3M N d 8192 cycles<label>(2)</label></formula><p><s coords="5,75.64,613.16,197.32,9.57">(assuming M , N , d are multiples of 128).</s><s coords="5,72.00,626.68,93.33,9.60">Exponential unit.</s><s coords="5,170.02,626.71,370.27,9.57;5,72.00,640.26,61.77,9.57">The exponential unit computes elementwise operations required for the softmax computation.</s><s coords="5,138.59,640.26,401.41,9.57;5,72.00,653.77,112.20,9.60">The forward pass requires exponential operations on M × N values (corresponding to the attention matrix S).</s><s coords="5,188.92,653.81,351.08,9.57">With a throughput of 16 operations per cycle, the exponential unit requires</s></p><formula xml:id="formula_5" coords="5,259.61,665.09,281.66,24.43">T exp = M N 16 cycles.<label>(3)</label></formula><p><s coords="5,88.94,689.52,317.81,9.57">Table <ref type="table" coords="5,118.78,689.52,5.42,9.57" target="#docling_table_001" source="docling" subtype="body-reference" docling-image="table_001.png" docling-page="6">1</ref> summarizes the analysis for two typical tile configurations.</s><s coords="5,411.60,689.52,128.40,9.57;5,72.00,703.07,468.40,9.57;6,222.58,393.99,38.96,8.74;6,309.77,393.99,14.94,8.74;6,324.71,392.42,3.97,6.12;6,342.88,393.99,42.06,8.74;6,384.95,392.42,3.97,6.12;6,222.58,411.43,66.14,8.74;6,308.01,411.40,22.91,8.77;6,354.69,411.40,22.91,8.77;6,222.58,423.38,68.41,8.74;6,312.00,423.38,14.94,8.74;6,356.19,423.38,19.93,8.74;6,222.58,435.31,108.34,8.77;6,354.69,435.31,22.91,8.77">For M = N = d = 128, the resources are well-balanced, with shared memory (768 cycles) being slightly lower than both MMA Resource 128 3 256 × 128 2 MMA compute 1024 2048 Shared memory 768 1536 Exponential unit 1024 2048</s></p><p><s coords="6,71.61,460.48,303.87,9.57">Table <ref type="table" coords="6,100.69,460.48,4.16,9.57" target="#docling_table_001" source="docling" subtype="body-reference" docling-image="table_001.png" docling-page="6">1</ref>: Roofline analysis (cycles) for the attention forward pass.</s><s coords="6,380.20,460.48,159.80,9.57;6,72.00,474.03,238.04,9.57">For both tile sizes, MMA compute and exponential unit are the primary bottlenecks.</s></p><p><s coords="6,72.00,503.52,241.37,9.57">compute and exponential unit (both 1024 cycles).</s><s coords="6,318.22,503.52,223.30,9.57;6,72.00,517.07,469.52,9.57;6,71.61,530.62,325.09,9.57">For the larger tile size M = 256, N = d = 128, the shared memory traffic increases to 1536 cycles due to reading MMA operands multiple times, while MMA compute and exponential unit double to 2048 cycles.</s><s coords="6,404.08,530.62,136.14,9.57;6,72.00,544.17,468.28,9.57;6,72.00,557.72,468.00,9.57;6,72.00,571.27,230.55,9.57">This analysis motivates our kernel design to (1) use large tile sizes and maximize overlap between MMA operations and softmax computations (2) increase the throughput of exponential by using other hardware units (3) reduce the time of unnecessary non-matmul operations.</s></p></div>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head n="3.1.2">New pipeline to overlap matmul and softmax</head><p><s coords="6,72.00,607.76,468.29,9.57;6,72.00,621.31,310.94,9.57">Since the Blackwell architecture doubled the tensor core flops again, taking care to overlap softmax and tensor core operations is even more crucial than on Hopper.</s><s coords="6,387.82,621.31,152.19,9.57;6,72.00,634.86,384.94,9.57">We follow a ping-pong schedule similar to FA-3, where two tiles of the output are computed per thread block.</s><s coords="6,463.33,634.86,76.67,9.57;6,72.00,648.41,334.49,9.57">While one tile's tensor core operations are executed, the other tile computes softmax.</s><s coords="6,411.34,648.41,128.66,9.57;6,72.00,661.95,468.00,9.57;6,72.00,675.50,264.83,9.57">While Hopper tensor cores hold the accumulator in registers, with four threads per row in an interleaved pattern, Blackwell tensor cores hold their accumulators in tensor memory.</s><s coords="6,341.67,675.50,198.33,9.57;6,72.00,689.05,376.30,9.57">Additionally, a single accumulator tile on Blackwell is 128 by 128 elements large, where Hopper's tile size was 64 by 128.</s><s coords="6,88.94,702.60,451.33,9.57;7,72.00,75.51,273.50,9.57">The natural way to distribute work across these tiles is then to have two warpgroups of 128 threads each, with each thread processing an entire row.</s><s coords="7,350.36,75.51,189.64,9.57;7,72.00,89.06,370.87,9.57">This eliminates the need for inter-warp shuffles to reduce the row max, and for multiple statistics registers per thread.</s><s coords="7,447.72,89.06,93.80,9.57;7,71.61,102.61,468.39,9.57;7,72.00,116.16,182.27,9.57">Just like with FA-3, we explicitly synchronize the two softmax warpgroups to not overlap in their critical section, which is the part of exponential computation.</s><s coords="7,258.99,116.16,281.01,9.57;7,72.00,129.71,468.00,9.57;7,72.00,143.25,436.97,9.57">Each softmax warpgroup proceeds by first loading the entire row into registers, then computing the maximum, then computing the softmax (i.e., subtract the max, rescale, exponentiate, convert to input precision), and finally computing the row sum.</s></p><p><s coords="7,88.94,156.77,451.28,9.60;7,72.00,170.35,468.00,9.57;7,72.00,183.90,122.75,9.57">Another difference from FA-3 is that since we transfer P via tensor memory rather than register file, we can decouple the rescaling of the output to a separate "correction" warpgroup and thus take it out of the critical path.</s></p><p><s coords="7,88.94,197.45,401.46,9.57">Several tensor memory partitionings are possible to achieve this pipeline overlap.</s><s coords="7,497.50,197.45,42.79,9.57;7,72.00,211.00,467.99,9.57;7,72.00,224.52,44.14,9.60">All must allocate two tiles worth of output, leaving (at head dimension 128) half the tensor memory to store S and P.</s><s coords="7,120.99,224.52,419.00,9.60;7,72.00,238.10,130.07,9.57">That memory can store two copies of S or four copies of P (assuming the input of the FP16 or BF16 tensor core).</s><s coords="7,206.91,238.10,333.08,9.57;7,72.00,251.61,468.00,9.60;7,72.00,265.16,470.12,9.60">This leaves us with roughly two partitioning options for the remaining tensor memory: one tile of S and two tiles of P, or two tiles of S that overlap with P. We choose the latter because it allows us to start our software pipeline by immediately computing two S tiles.</s><s coords="7,72.00,278.75,464.64,9.57">It also leaves some tensor memory to communicate rescale statistics to the correction warpgroup.</s></p><p><s coords="7,88.94,292.30,451.07,9.57;7,72.00,305.84,396.37,9.57">One issue of the larger Blackwell tile sizes and the chosen thread assignment is that, unless we re-load from tensor memory, we must hold an entire row of 128 elements in register.</s><s coords="7,473.21,305.84,66.79,9.57;7,72.00,319.39,468.00,9.57;7,72.00,332.94,447.86,9.57">Given that we use two softmax warpgroups, one correction warpgroup, and one warpgroup to drive tensor cores and TMA units, assigning sufficient registers to softmax and preventing register spills is critical.</s><s coords="7,524.62,332.94,15.60,9.57;7,72.00,346.49,468.21,9.57;7,72.00,360.04,269.65,9.57">For BF16 input data types, we need to hold 128 registers for the input, and potentially 64 registers for the output (plus miscellaneous and temporary registers).</s><s coords="7,346.52,360.04,193.78,9.57;7,72.00,373.56,469.51,9.60;7,72.00,387.14,193.40,9.57">To reduce register pressure, we stage out storing P: The first three quarters are stored once (and trigger the corresponding MMA operations), and the last quarter is stored separately.</s></p></div>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head n="3.1.3">Emulation of the exponential function</head><p><s coords="7,72.00,423.60,195.01,9.60">Exponential throughput bottleneck.</s><s coords="7,271.91,423.63,268.09,9.57;7,72.00,437.18,468.00,9.57;7,72.00,450.73,142.85,9.57">On modern GPUs, the exponential function is computed by the multi-function unit (MUFU), which has significantly lower throughput than the tensor cores used for matrix multiplication.</s><s coords="7,219.61,450.73,320.67,9.57;7,72.00,464.28,396.26,9.57">On B200 and GB200 GPUs, MUFU provides 16 operations per clock per SM, compared to 8192 operations per clock per SM for matrix multiplication.</s><s coords="7,473.15,464.28,67.13,9.57;7,72.00,477.83,468.00,9.57;7,72.00,491.38,184.97,9.57">Since softmax computation requires many exponential evaluations, this disparity makes the exponential function a critical bottleneck in attention kernels.</s></p><p><s coords="7,88.94,504.89,275.94,9.60">Software emulation via polynomial approximation.</s><s coords="7,369.71,504.93,171.80,9.57;7,71.61,518.48,196.12,9.57;7,267.73,516.52,4.77,6.99;7,277.07,518.48,262.93,9.57;7,72.00,532.03,102.02,9.57">To increase exponential throughput, we implement a software emulation of 2 x using floating-point FMA units, which can operate in parallel with MUFU.</s><s coords="7,177.65,532.03,362.35,9.57;7,72.00,545.58,149.12,9.57">We use the classical range reduction technique (Cody-Waite) and then the polynomial approximation <ref type="bibr" coords="7,201.12,545.58,16.00,9.57" target="#b15">[16]</ref>.</s><s coords="7,225.97,545.58,297.14,9.57;7,268.54,561.12,5.45,9.57;7,273.99,558.62,4.77,6.99;7,282.29,561.12,16.97,9.57;7,299.25,558.62,12.29,6.99;7,313.87,561.12,5.45,9.57;7,319.32,558.62,23.65,6.99;7,527.34,561.12,13.94,9.57;7,75.64,576.66,338.97,9.57">The key insight is to decompose the exponential computation: 2 x = 2 ⌊x⌋ 2 x-⌊x⌋ (4) where ⌊x⌋ is the integer part and x -⌊x⌋ ∈ [0, 1) is the fractional part.</s></p><p><s coords="7,88.94,590.21,92.66,9.57;7,181.59,588.26,12.29,6.99;7,199.18,590.21,341.20,9.57;7,72.00,603.76,136.44,9.57">The integer part 2 ⌊x⌋ can be computed efficiently using bit manipulation of the IEEE 754 floating-point representation.</s><s coords="7,213.29,603.76,326.71,9.57;7,71.73,617.31,5.54,9.57;7,77.26,615.35,12.29,6.99;7,93.70,617.31,446.52,9.57;7,71.60,630.86,85.76,9.57">Since the exponent field directly represents powers of two, computing 2 ⌊x⌋ amounts to a shift and add operation on the exponent bits, which can be done using integer ALU instructions.</s></p><p><s coords="7,88.94,644.40,198.46,9.57;7,287.39,642.45,207.05,12.73">For the fractional part, we approximate 2 x frac where x frac ∈ [0, 1) using a polynomial:</s></p><formula xml:id="formula_6" coords="7,262.63,665.62,278.65,33.71">2 x frac ≈ n i=0 p i x i frac<label>(5)</label></formula><p><s coords="7,71.61,710.95,468.61,10.63;8,71.61,185.10,110.73,9.57;8,182.34,183.14,4.77,6.99;8,191.24,185.10,348.76,9.57;8,72.00,198.65,73.65,9.57">with p 0 = 1.0 and the remaining coefficients chosen to minimize the relative approximation error Table 2: Accuracy of 2 x polynomial emulation on [0, 1), measured against FP64 reference on 4M random inputs.</s><s coords="8,150.50,198.65,389.71,9.57;8,72.00,212.19,88.21,9.57">FP32 columns measure the raw polynomial output; BF16 columns measure after rounding to BF16.</s><s coords="8,165.06,212.19,283.91,9.57">The BF16 quantization error dominates for all degrees ≥ 3.</s></p><p><s coords="8,72.00,241.69,273.80,9.57">over [0, 1), calculated using the Sollya software package <ref type="bibr" coords="8,331.44,241.69,10.77,9.57" target="#b3">[4]</ref>.</s><s coords="8,350.51,241.69,189.49,9.57;8,72.00,255.24,285.18,9.57">The polynomial evaluation uses Horner's method with FMA instructions, achieving high throughput.</s></p><p><s coords="8,88.94,268.79,211.46,9.57;8,72.00,282.34,242.99,9.57;8,72.00,300.37,233.93,9.57;8,305.93,298.42,8.47,6.99;8,317.37,300.37,16.69,9.57;8,334.05,298.42,8.47,6.99;8,346.71,300.37,193.28,9.57;8,85.94,313.92,267.81,9.57;8,72.00,331.95,133.09,9.57">The complete algorithm proceeds as follows: 1. Clamp x to be at least -127 to avoid underflow 2. Compute ⌊x⌋ using round-down mode: add 2 23 + 2 22 to x (forcing the fractional bits into the mantissa), then subtract it back with round-down mode 3. Compute fractional part:</s></p><formula xml:id="formula_7" coords="8,72.00,331.95,208.60,27.60">x frac = x -⌊x⌋ 4.</formula><p><s coords="8,85.94,349.98,138.63,9.57;8,224.58,348.03,16.86,8.01;8,72.00,368.02,468.00,9.57;8,85.94,381.56,17.88,9.57;8,103.82,379.61,16.86,8.01;8,88.94,395.11,451.07,9.57;8,72.00,408.66,469.83,9.57;8,72.00,422.21,21.82,9.57">Evaluate polynomial to get 2 x frac 5. Combine integer and fractional parts: shift ⌊x⌋ into the exponent field and add the mantissa bits of 2 x frac By distributing exponential computations across both MUFU and FMA units, this approach effectively increases the exponential throughput, alleviating a key bottleneck in attention computation.</s></p><p><s coords="8,88.94,435.73,102.38,9.60">Partial emulation.</s><s coords="8,199.69,435.76,340.60,9.57;8,72.00,449.31,468.21,9.57;8,72.00,462.86,385.82,9.57">Although polynomial emulation increases exponential throughput, it comes at a cost: additional registers (to hold intermediate values and coefficients), higher register bandwidth consumption, and longer latency compared to the MUFU instruction.</s><s coords="8,462.67,462.86,77.33,9.57;8,72.00,476.41,468.00,9.57;8,72.00,489.96,91.20,9.57">Using emulation for all exponential evaluations would increase register pressure and could cause spills that negate the throughput benefit.</s><s coords="8,168.02,489.96,372.37,9.57;8,70.72,503.51,338.13,9.87">Instead, we apply emulation to only a subset of the entries in each softmax row (10-25%), with the remaining entries computed via hardware MUFU.EX2.</s><s coords="8,413.61,503.51,126.39,9.57;8,72.00,517.06,466.58,9.57">The exact fraction is tuned empirically based on the ratio of MMA and exponential throughput for a given tile configuration.</s></p><p><s coords="8,88.94,530.57,108.41,9.60">Numerical accuracy.</s><s coords="8,202.04,530.61,338.25,9.57;8,72.00,544.15,447.87,9.87">Table <ref type="table" coords="8,231.04,530.61,5.35,9.57" target="#docling_table_002" source="docling" subtype="body-reference" docling-image="table_002.png" docling-page="8">2</ref> compares the accuracy of polynomial approximations of different degrees against the hardware MUFU.EX2 instruction, measured on 4M random inputs in [0, 1).</s><s coords="8,524.72,544.15,15.28,9.57;8,72.00,557.70,468.22,9.57;8,72.00,571.25,375.09,9.57">We report two metrics: the FP32-level error (before any quantization) and the BF16-level error (after rounding the FP32 output to BF16), both measured against a FP64 reference.</s></p><p><s coords="8,88.94,584.80,398.19,9.57;8,487.13,582.85,10.82,6.99;8,498.44,584.80,41.96,9.57;8,72.00,598.35,135.61,9.57">At the FP32 level, the degree-3 polynomial has a maximum relative error of 8.8 × 10 -5 , roughly 600× higher than hardware.</s><s coords="8,212.47,598.35,329.35,9.57;8,72.00,611.90,252.90,9.57;8,324.90,609.95,10.82,6.99;8,336.22,611.90,203.77,9.57;8,72.00,625.45,468.01,9.57;8,72.00,639.00,468.01,9.57;8,71.61,652.55,97.63,9.57">However, after rounding to BF16, the errors become nearly indistinguishable: the quantization error of BF16 (∼3.9 × 10 -3 ) dominates the polynomial approximation error for all degrees ≥ 3. The degree-3 polynomial matches hardware to within 1 BF16 ULP on 99% of inputs, which is sufficient for attention computation where the softmax output is consumed with BF16 precision.</s><s coords="8,174.09,652.55,365.91,9.57;8,71.61,666.10,470.51,9.57">Higher-degree polynomials close the FP32 gap: degree 5 matches hardware to within 2× in maximum relative error, at the cost of two additional FMA instructions per evaluation.</s></p></div>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head n="3.1.4">Skipping online softmax rescaling</head><p><s coords="9,72.00,94.73,168.22,9.60">FlashAttention online softmax.</s><s coords="9,245.09,94.76,228.69,9.57;9,474.56,92.81,6.59,6.99;9,481.65,94.76,58.35,9.57;9,72.00,108.31,130.47,9.57">FlashAttention computes attention softmax(QK ⊤ )V in blocks to minimize memory traffic.</s><s coords="9,207.29,108.31,333.00,9.57;9,72.00,121.86,81.20,9.57">For numerical stability, the algorithm maintains running statistics as it processes blocks.</s><s coords="9,158.13,121.86,188.35,10.63;9,347.26,119.91,6.59,6.99;9,346.48,126.92,3.42,6.99;9,358.00,121.86,184.12,9.57">When computing block j, let S j = QK ⊤ j be the attention scores for that block.</s><s coords="9,71.61,135.41,177.15,9.57">The online softmax algorithm tracks:</s></p><formula xml:id="formula_8" coords="9,214.10,159.92,144.09,10.63">m j = max(m j-1 , rowmax(S j ))</formula><p><s coords="9,219.13,177.92,28.55,10.63;9,247.69,175.42,37.94,7.82;9,286.97,177.92,79.15,10.63;9,366.13,175.42,26.19,7.82;9,393.66,177.92,4.24,9.57;9,71.61,202.42,384.55,10.63">ℓ j = e m j-1 -m j ℓ j-1 + rowsum(e S j -m j ) where m j is the running max and ℓ j is the running sum of exponentials (normalizer).</s><s coords="9,460.61,202.42,79.39,9.57;9,72.00,215.97,157.85,10.63;9,229.85,214.02,81.40,12.58;9,311.25,214.02,41.31,12.58">The intermediate output O j is updated as: O j = e m j-1 -m j O j-1 + e S j -m j V j .</s><s coords="9,356.21,215.97,105.47,9.57;9,461.68,214.02,78.32,11.52;9,72.00,229.52,424.82,9.57">The rescaling factor e m j-1 -m j ensures numerical stability by renormalizing previous results when larger values are encountered.</s></p><p><s coords="9,88.94,243.04,121.86,9.60">Conditional rescaling.</s><s coords="9,216.13,243.07,51.69,9.57;9,267.82,241.12,222.21,12.59">The step e m j-1 -m j O j-1 requires a vector multiplication.</s><s coords="9,495.37,243.07,44.63,9.57;9,72.00,256.62,116.28,9.57;9,72.00,270.17,417.51,10.63">We make two simple observations: 1. Rescaling is only necessary when m j &gt; m j-1 , i.e., when new larger values are found.</s></p><p><s coords="9,72.00,288.20,468.00,10.63;9,85.94,301.75,152.80,9.57;9,238.89,306.38,4.23,6.99;9,243.62,301.75,278.63,9.57">2. We can tolerate some "slack" in the rescaling: only rescale when m j -m j-1 &gt; τ , where τ is a threshold (typically set to log 2 (256) = 8.0, corresponding to a rescaling factor of 256.0).</s><s coords="9,527.26,301.75,12.73,9.57;9,85.94,315.30,454.06,9.57;9,85.94,328.85,252.49,9.57">As long as we keep track of the statistics (the total scaling we have done), we can still get the true denominator at the end to get the right final output.</s></p><p><s coords="9,88.94,342.40,253.20,10.18">In FlashAttention-4, we modify the algorithm as:</s></p><formula xml:id="formula_9" coords="9,178.33,366.01,362.95,28.84">O j = e m j-1 -m j O j-1 + e S j -m j V j if m j -m j-1 &gt; τ O j-1 + e S j -m j-1 V j otherwise<label>(6)</label></formula><p><s coords="9,71.44,408.73,321.71,10.63">When m j -m j-1 ≤ τ , we skip updating m and continue using m j-1 .</s><s coords="9,397.87,408.73,142.13,9.57;9,72.00,422.28,467.99,9.57;9,72.00,435.83,172.02,10.77">This maintains the correctness because at the end of the computation, all accumulated values are renormalized by the true maximum m final and the final normalizer ℓ final :</s></p><formula xml:id="formula_10" coords="9,257.03,445.74,97.44,25.64">Output = 1 ℓ final O final</formula><p><s coords="9,76.99,471.94,463.01,9.57;9,72.00,485.49,468.40,9.57;9,72.00,499.04,151.09,9.57">This modification significantly reduces the number of rescaling operations while maintaining numerical accuracy, as the final normalization step corrects any small deviations introduced by skipping intermediate rescaling.</s></p><p><s coords="9,88.94,512.59,451.06,9.57;9,72.00,526.14,44.33,9.57">In practice, to avoid warp divergence, we rescale when any of the threads in the warp needs rescaling.</s></p></div>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head n="3.2">Attention backward pass</head></div>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head n="3.2.1">Feeds and Speeds</head><p><s coords="9,72.00,582.39,468.40,9.57;9,72.00,595.94,468.40,9.57;9,70.72,609.49,144.61,9.57">Similar to the forward pass, we first provide intuition for our kernel design and optimizations by analyzing the roofline, based on the throughput of the matmul units (tensor cores), shared memory (smem), and exponential unit.</s></p><p><s coords="9,88.94,623.01,451.06,9.60;9,72.00,636.59,103.82,9.57">Let the tile shape along the sequence length dimension of Q and K be M × N , and let the head dimension be d.</s><s coords="9,181.61,636.59,358.39,9.57;9,72.00,650.14,111.59,9.57">We analyze the compute and memory traffic requirements to identify the performance bottleneck.</s><s coords="9,188.09,650.14,352.18,9.57;9,72.00,663.69,460.73,9.57">Unlike for the forward pass, we make the assumption that M = N = d = 128 to simplify the formulas for the smem cycle count, although we retain variable names for clarity.</s><s coords="9,72.00,677.21,85.86,9.60">MMA compute.</s><s coords="9,162.61,677.24,377.39,9.57;9,72.00,690.79,64.62,9.57">The backward pass performs five matrix multiply-accumulate (MMA) operations per iteration.</s><s coords="9,143.43,690.79,396.85,9.57;9,70.72,704.34,399.33,9.57">Each MMA involves an M × N matrix, an M × d matrix, and an d × N matrix (varying which one is the output matrix), requiring 2M N d floating-point operations.</s><s coords="9,474.90,704.34,65.33,9.57;10,72.00,245.58,326.73,9.57;10,246.86,265.65,40.24,10.68;10,291.33,258.27,38.31,9.57;10,299.57,273.13,21.82,9.57;10,334.47,265.65,30.67,9.57">With a tensor core throughput of 8192 FLOPs per cycle, the total compute time is T MMA = 10M N d 8192 cycles.</s><s coords="10,527.34,265.65,13.94,9.57;10,72.00,286.04,129.36,9.60">(7) Shared memory traffic.</s><s coords="10,206.64,286.04,181.81,9.60;10,388.46,284.13,6.59,6.99;10,398.81,286.04,31.21,9.60;10,430.03,284.13,6.59,6.99;10,437.11,286.04,22.45,9.60;10,459.56,283.66,6.59,6.99;10,469.92,286.04,38.17,9.60;10,508.08,283.66,6.59,6.99;10,515.17,286.08,24.84,9.57;10,72.00,299.59,469.52,9.60;10,71.61,313.14,101.36,9.60;10,172.96,311.22,6.59,6.99;10,180.05,313.14,88.84,9.60;10,268.89,310.76,6.59,6.99;10,275.97,313.14,264.03,9.60;10,72.00,326.73,327.99,9.57">Of the five MMAs, three of them -S ⊤ = KQ ⊤ , dP ⊤ = VdO ⊤ , and dQ = dSK -are shared-shared (SS) operations where both operands are read from shared memory, while two -dV = P ⊤ dO and dK = dS ⊤ Q -are tensor-shared (TS) operations where operand A is read from tensor memory and operand B from shared memory.</s><s coords="10,404.85,326.73,135.15,9.57;10,71.73,340.27,468.28,9.57;10,72.00,353.82,99.20,9.57">The SS MMAs read in total 2M d + 3N d + M N elements from shared memory, while the TS MMAs read in total 2M d elements from shared memory.</s><s coords="10,176.08,353.82,364.21,9.57;10,72.00,367.37,176.88,9.57;10,208.04,390.04,63.81,10.69;10,276.08,382.66,91.20,9.57;10,316.81,397.52,10.91,9.57;10,373.29,390.04,30.67,9.57">At a shared memory bandwidth of 128 bytes per cycle and with each element being 2 bytes (bf16), this contributes T smem,MMA = 4M d + 3N d + M N 64 cycles.</s><s coords="10,527.34,390.04,13.94,9.57;10,75.64,410.04,464.77,9.60;10,72.00,423.63,229.41,9.57">(8) Additionally, the algorithm writes the intermediate gradient dS of size M × N to shared memory in bf16, requiring 2M N bytes or M N/64 cycles.</s><s coords="10,306.25,423.59,234.02,9.60;10,70.72,437.18,469.28,9.57;10,72.00,450.73,230.79,9.57">The gradient dQ of size M × d is written in fp32 (4 bytes per element) to shared memory, then read back via TMA for the reduction, totaling 8M d bytes of shared memory traffic or M d/16 cycles.</s><s coords="10,88.94,464.27,275.73,10.63;10,207.34,479.56,91.20,9.57;10,248.08,494.42,10.91,9.57;10,303.35,486.94,8.49,9.57;10,315.45,479.56,20.54,9.57;10,320.86,494.42,10.91,9.57;10,340.80,486.94,8.49,9.57;10,352.90,479.56,17.45,9.57;10,356.18,494.42,10.91,9.57;10,375.19,486.94,30.67,9.57">The total shared memory access time (T smem ) is therefore 4M d + 3N d + M N 64 + M N 64 + M d 16 cycles.</s></p><p><s coords="10,72.00,507.55,97.74,9.60">Exponential unit.</s><s coords="10,175.12,507.59,366.71,9.57;10,72.00,521.13,395.08,9.57">The exponential unit computes elementwise operations (exponentials, logarithms, and related nonlinear functions) required for the softmax and its gradient.</s><s coords="10,471.94,521.13,68.06,9.57;10,72.00,534.65,468.00,9.60;10,72.00,548.23,91.64,9.57">The backward pass requires exponential operations on the M × N values (corresponding to the attention matrix S and related terms).</s><s coords="10,168.48,548.23,361.79,9.57">With a throughput of 16 operations per cycle, the exponential unit requires</s></p><formula xml:id="formula_12" coords="10,259.61,560.41,276.82,24.43">T exp = M N 16 cycles. (<label>10</label></formula><formula xml:id="formula_13" coords="10,536.43,567.79,4.85,9.57">)</formula><p><s coords="10,75.62,584.84,405.87,9.57">Table <ref type="table" coords="10,105.74,584.84,5.48,9.57" target="#docling_table_003" source="docling" subtype="body-reference" docling-image="table_003.png" docling-page="11">3</ref> summarizes the analysis for the typical tile configuration M = N = d = 128.</s><s coords="10,486.34,584.84,53.67,9.57;10,72.00,598.39,468.00,9.57;10,72.00,611.94,468.40,9.57;10,72.00,625.49,367.99,9.57">The shared memory traffic time of 3328 cycles exceeds both the MMA compute time (2560 cycles) and the exponential unit time (1024 cycles), indicating that shared memory bandwidth is the primary bottleneck, though less severely than global memory traffic would suggest.</s><s coords="10,446.98,625.49,93.24,9.57;10,72.00,639.04,468.00,9.57;10,72.00,652.58,78.51,9.57">This motivates our kernel design to maximize overlap between MMA operations and other computations to hide shared memory latency.</s></p></div>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head n="3.2.2">New pipeline to overlap matmul and softmax</head><p><s coords="10,71.61,689.08,468.40,9.57;10,72.00,702.59,468.00,9.60">The backward pass in flash attention performs five MMA operations, corresponding to recomputing S, and the two gradient computations induced by QK (which yields dQ and dK) and PV (which</s></p></div>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head n="3.2.3">2-CTA backward pass: Reducing shared memory traffic and global atomic adds</head><p><s coords="12,72.00,93.75,469.52,9.57;12,72.00,107.30,284.11,9.57">Even with improved pipelining and with two of the ten GEMM operands resident in tensor memory, shared memory bandwidth still dominates the backward pass.</s><s coords="12,360.68,107.30,179.32,9.57;12,72.00,120.85,468.00,9.57;12,72.00,134.40,352.89,9.57">Across the five GEMMs, the remaining eight BF16 operands are loaded from shared memory to feed the tensor cores, and this shared memory traffic incurs about 30% more cycles than the tensor core compute.</s><s coords="12,429.63,134.40,110.37,9.57;12,72.00,147.95,468.22,9.57;12,72.00,161.50,166.53,9.57">To further mitigate this bottleneck, we use the 2-CTA MMA mode introduced by Blackwell, in which the output accumulator is partitioned in the M dimension.</s><s coords="12,243.46,161.50,296.54,9.57;12,72.00,175.05,468.40,9.57;12,72.00,188.60,123.18,9.57">With an MMA tile shape of M = 256 and N = K = 128, the two CTAs act as a single larger tile: each CTA loads and stages half of operand B and keeps only its own accumulator slice.</s><s coords="12,88.94,202.12,124.94,9.60">Shared memory traffic.</s><s coords="12,218.76,202.15,321.24,9.57;12,72.00,215.70,468.00,9.57;12,72.00,229.25,466.81,9.57;12,72.00,242.80,242.38,9.57">With five GEMMs in the backward pass, we use MMA tile shape of M = 256 and N = K = 128, which roughly halves the shared memory traffic for operand B. In the FlashAttention backward pass, each CTA holds a fixed KV tile (parallelize the outer loop across N CTAs) and streams over M tiles in the inner loop.</s><s coords="12,319.24,242.76,220.76,9.60;12,72.00,256.34,468.00,9.57;12,72.00,269.86,468.41,9.60;12,72.00,283.44,22.29,9.57">The accumulation of dQ is a reduction in the KV sequence in the outer loop, but the 2-CTA MMA only splits the output tile, not the reduction axis, and the reduction dimension of the dQ MMA is N , which is naturally split across the CTA pair.</s><s coords="12,100.58,283.44,358.17,9.57">As a result, each CTA still needs the full reduction for the rows it owns.</s><s coords="12,465.07,283.44,74.93,9.57;12,72.00,296.99,468.00,9.57;12,72.00,310.54,283.91,9.57">To address this conflict on the reduction axis, we use distributed shared memory (DSMEM) to exchange half of the dS between the two CTAs since they are in the same cluster.</s><s coords="12,360.69,310.51,179.31,9.60;12,72.00,324.09,328.38,9.57;12,405.20,321.80,8.13,6.99;12,407.57,329.86,4.23,6.99;12,419.00,324.09,121.00,9.57;12,71.73,337.64,67.64,9.57">This approach repacks dS so that it is partitioned along the non-reduction axis, with each CTA owning its M 2 rows and holding the full 2N reduction.</s><s coords="12,144.21,337.61,242.04,9.60;12,387.44,335.35,8.13,6.99;12,389.82,343.41,4.23,6.99;12,397.62,337.64,142.38,9.57;12,72.00,351.19,33.52,9.57;12,106.71,348.90,8.13,6.99;12,109.09,356.96,4.23,6.99;12,116.89,351.19,107.62,9.57">As a result, the per CTA dQ MMA tile shape is ( M 2 , 2N )(2N, d) and accumulates a tile ( M 2 , d) in tensor memory.</s><s coords="12,230.71,351.16,309.29,9.60;12,71.61,364.71,421.39,9.60">In 2-CTA MMA mode, the MMAs for S, dP, dV and dK run with the tile M = 256, while dQ uses M = 128 but with double reduction 2N = 256.</s><s coords="12,498.90,364.74,41.10,9.57;12,72.00,378.29,448.29,9.57">We then reordered the software pipeline with respect to the 1-CTA variant to hide the DSMEM latency.</s><s coords="12,525.13,378.29,14.87,9.57;12,72.00,391.80,424.97,9.60">We compute dP for the current tile before computing dQ for the tile of the previous iteration.</s><s coords="12,501.76,391.80,38.24,9.60;12,72.00,405.35,467.99,9.60;12,72.00,418.90,395.46,9.60">The dQ tile is small enough to fit in TMEM alongside P, reusing the same TMEM region as S, so we no longer reuse the same TMEM region for dP and dQ as we do in the 1-CTA mode.</s><s coords="12,472.32,418.94,68.06,9.57;12,72.00,432.45,468.00,9.60;12,72.00,446.03,210.88,9.57">With this new pipelining ordering, we can compute the element-wise dS of the current tile in parallel with the dQ MMA of the tile from the previous iteration.</s><s coords="12,287.75,446.00,252.25,9.60;12,72.00,459.58,60.37,9.57">See Figure <ref type="figure" coords="12,340.91,446.03,5.38,9.57" target="#docling_picture_003" source="docling" subtype="body-reference" docling-image="picture_003.png" docling-page="11">3</ref> for an illustration of how the dQ step is decomposed.</s></p><p><s coords="12,88.94,473.10,91.73,9.60">dQ atomic adds.</s><s coords="12,186.67,473.10,353.33,9.60;12,72.00,486.68,171.58,9.57">A complementary benefit of this dQ decomposition is that it halves the number of global atomic reductions.</s><s coords="12,248.43,486.68,291.57,9.57;12,72.00,500.23,236.28,9.57">Atomic updates introduce nondeterminism and are expensive as they occur in every iteration of the inner loop.</s><s coords="12,313.14,500.23,226.86,9.57;12,72.00,513.75,417.40,9.60">Consequently, each CTA writes only half of the dQ tile and performs half as many global atomic reductions as the 1-CTA counterpart.</s></p></div>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head n="3.2.4">Deterministic backward pass</head><p><s coords="12,72.00,550.27,468.40,9.57;12,72.00,563.79,418.72,9.60">Our backward kernel introduces nondeterminism for the gradient computation due to inter-CTA reductions in global memory (affecting dQ in general, and dK/dV in the case of GQA).</s><s coords="12,494.34,563.82,45.66,9.57;12,72.00,577.37,468.00,9.57;12,72.00,590.92,78.38,9.57">To ensure reproducibility and facilitate reliable debugging during training, we also provide a deterministic execution mode.</s><s coords="12,155.24,590.92,384.77,9.57;12,72.00,604.47,112.25,9.57">The standard solution, which we also adopt, is to serialize the global reductions using a semaphore lock.</s><s coords="12,189.11,604.44,351.17,9.60;12,72.00,618.02,468.00,9.57;12,72.00,631.57,111.33,9.57">Specifically, each CTA writing to a common dQ tile must acquire the lock according to a predefined order, perform its reduction, and then release the lock by incrementing the semaphore counter.</s></p><p><s coords="12,88.94,645.12,451.47,9.57;12,72.00,658.67,467.99,9.57;12,72.00,672.21,468.00,9.57;12,72.00,685.73,94.25,9.60">This lock-based approach impacts performance for two main reasons: (1) issuing the memory fence to ensure device-wide visibility of the semaphore write (required for correct acquire-release semantics), and (2) introducing stalls as each CTA waits for previous CTAs reducing on a common dQ tile to complete.</s><s coords="12,170.88,685.76,369.12,9.57;12,72.00,699.31,62.80,9.57">In load-imbalanced situations, a naive choice of CTA order can severely degrade performance.</s><s coords="12,139.65,699.31,400.35,9.57;13,70.72,75.51,133.11,9.57">In general, we do CTA swizzling in the head and batch dimensions to reduce stalls (up to L2 cache capacity, cf.</s><s coords="13,208.68,75.51,58.51,9.57">Section 3.3).</s><s coords="13,272.03,75.51,267.97,9.57;13,72.00,89.06,468.22,9.57;13,72.00,102.57,253.71,9.60">For causal masking, we additionally launch KV blocks in descending order, traverse query blocks in ascending order starting from the diagonal, and order the dQ reductions by descending query block index.</s><s coords="13,330.56,102.61,210.72,9.57;13,72.00,116.12,292.96,9.60">This "shortest-processing-time-first" (SPT) schedule ensures that no CTA is stalled on its first dQ write.</s></p></div>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head n="3.3">Scheduling</head><p><s coords="13,72.00,153.05,468.00,9.57;13,72.00,166.60,469.51,9.57;13,72.00,180.15,321.34,9.57">In many situations, such as with causal masking or variable sequence length (varlen), the attention kernel is naturally load-imbalanced -SMs are assigned worktiles whose mainloops differ in length, since some worktiles require more loads and MMAs than others.</s><s coords="13,401.07,180.15,138.93,9.57;13,72.00,193.69,468.00,9.57;13,72.00,207.24,81.41,9.57">Furthermore, we can choose the order in which SMs process tiles, for instance by defining a preferred linearization of the grid coordinates.</s><s coords="13,158.50,207.24,381.51,9.57;13,72.00,220.79,387.31,9.57">Abstracting away any specific features of attention, we can then apply general results on makespan minimization for identical parallel processors to our context.</s><s coords="13,464.16,220.79,75.85,9.57;13,72.00,234.34,448.35,9.57">In particular, in FlashAttention-4, we use the classical idea of longest-processing-time-first (LPT) scheduling <ref type="bibr" coords="13,505.98,234.34,10.78,9.57" target="#b8">[9]</ref>.</s><s coords="13,525.17,234.34,14.83,9.57;13,72.00,247.89,468.00,9.57;13,72.00,261.44,346.14,9.57">We emphasize that the way in which we apply this idea works across all GPU architectures and was also validated as an improvement to FlashAttention-3 on Hopper GPUs.</s></p><p><s coords="13,88.94,274.96,133.88,9.60">LPT for causal masking.</s><s coords="13,227.67,274.99,313.61,9.57;13,72.00,288.54,230.05,9.57">The standard attention grid is given by (mblocks, heads, batches) and is computed in increasing order left-to-right.</s><s coords="13,306.93,288.54,233.08,9.57;13,72.00,302.09,470.12,9.57">But scores are masked out above the diagonal, so for fixed head and batch, SMs end up inefficiently processing worktiles from shortest to longest.</s><s coords="13,72.00,315.64,468.40,9.57;13,72.00,329.19,468.01,9.57;13,72.00,342.74,55.51,9.57">On the other hand, a naive LPT order is also suboptimal, since for different batches, mainloop KV loads won't hit in L2 cache, and loading all KV heads first can thrash the L2 cache if they exceed its capacity.</s><s coords="13,132.32,342.74,409.80,9.57">Instead, we always process batches as the outermost dimension, and swizzle over heads.</s><s coords="13,71.61,356.28,468.39,9.57;13,72.00,369.83,453.08,9.57">This means that we divide heads into sections that don't overflow L2 cache; the tile scheduler then traverses the grid by heads per section, mblocks in reverse order, sections, and finally batches.</s><s coords="13,529.92,369.83,10.08,9.57;13,72.00,383.38,468.22,9.57;13,72.00,396.93,40.44,9.57">In particular, for MQA or GQA, we always traverse all query heads per KV head before varying over mblocks.</s><s coords="13,117.25,396.93,422.76,9.57;13,72.00,410.48,468.01,9.57;13,72.00,424.03,70.53,9.57">Empirically, we validate that this LPT order is highly effective; for example, for BF16 and head dimension 128 we obtain 4-8% FLOPS gain for MHA and 7-14% for MQA 8 as measured on an H200 GPU.</s></p><p><s coords="13,88.94,437.55,182.55,9.60">LPT for variable sequence length.</s><s coords="13,276.34,437.58,263.65,9.57;13,72.00,451.13,152.59,9.57">For varlen, we also have to contend with load imbalance due to variation among batches.</s><s coords="13,229.45,451.13,310.55,9.57;13,72.00,464.68,468.00,9.57;13,71.61,478.23,116.76,9.57">For instance, in decode workloads, different batches might attend to different amounts of context, and in mixed or continuous batching, some batches might be prefill while others are decode.</s><s coords="13,193.24,478.23,346.76,9.57;13,72.00,491.78,468.00,9.57;13,72.00,505.33,271.47,9.57">The list of query and KV sequence lengths per batch is typically stored as attention metadata on device, and the standard varlen attention kernel reads these integers at runtime while processing batches in increasing order.</s><s coords="13,348.53,505.33,191.46,9.57;13,72.00,518.88,468.00,9.57;13,72.00,532.42,201.47,9.57">However, the given batch order may be arbitrarily suboptimal with respect to load balancing -for example, we could have shorter square prefills followed by long-context decodes.</s><s coords="13,280.70,532.42,259.71,9.57;13,72.00,545.97,468.00,9.57;13,72.00,559.52,468.00,9.57;13,72.00,573.07,441.92,9.57">To ameliorate this, we can enforce an LPT order by launching a preprocessing kernel to sort batches according to their maximum per-worktile execution time, writing out the additional metadata of a virtual to actual batch index mapping that will be subsequently read back into the attention kernel in order to traverse batches in sorted order.</s><s coords="13,518.77,573.07,21.23,9.57;13,72.00,586.62,371.43,9.57">This metadata can be cached and thus results in no performance loss from sorting.</s></p></div>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head n="4">Language and Framework</head><p><s coords="13,71.44,628.51,468.96,10.18;13,72.00,642.05,134.57,9.57">We write FlashAttention-4 entirely in CuTe-DSL <ref type="bibr" coords="13,341.34,628.51,16.15,9.57" target="#b20">[21]</ref>, embedded in Python, without any component in CUDA C++.</s><s coords="13,211.42,642.05,328.58,9.57;13,72.00,655.60,422.18,9.57">The CuTe-DSL compiler takes the source code in Python, lowers to PTX, then uses the PTX compiler (ptxas) to finally produce the assembly code (SASS).</s></p><p><s coords="13,88.94,669.12,216.28,9.60">Full expressivity with clean abstractions.</s><s coords="13,309.77,669.15,230.23,9.57;13,72.00,682.70,468.00,10.18;13,72.00,696.25,468.00,9.57;13,72.00,709.80,233.51,9.57">The CuTe-DSL programming model is isomorphic to CUTLASS C++, ensuring that FlashAttention-4 retains the full expressivity of low-level GPU programming while benefiting from the productivity gains of meta-programming in Python instead of C++ and fast JIT compilation times.</s><s coords="13,310.36,709.80,229.64,9.57;14,72.00,75.51,468.28,9.57;14,72.00,89.06,54.22,9.57">CuTe-DSL provides direct access to PTX as an escape hatch, allowing developers to implement any functionality they need without framework limitations.</s><s coords="14,131.08,89.06,408.92,9.57;14,72.00,102.61,468.22,9.57;14,72.00,116.16,387.68,9.57">For example, we leverage custom PTX sequences for operations not yet fully exposed in CuTe-DSL APIs (though these will be integrated in future releases), demonstrating that our framework does not constrain developers to a limited subset of GPU capabilities.</s></p><p><s coords="14,88.94,129.67,165.42,9.60">Fast compilation through JIT.</s><s coords="14,257.98,129.71,282.03,9.57;14,72.00,143.25,295.98,9.57">Compile time has been a bottleneck in past FlashAttention implementations, due to complex C++ template metaprograms.</s><s coords="14,372.53,143.25,167.47,9.57;14,71.61,156.80,468.39,10.18;14,72.00,170.35,217.43,9.57">By embedding CuTe-DSL in Python with just-in-time (JIT) compilation, FlashAttention-4 achieves faster build times compared to traditional C++ template-based approaches.</s><s coords="14,294.28,170.35,59.20,9.57;14,71.61,312.81,420.57,9.57">As shown in Table 4: Compile time for a single kernel: FA3 (C++ templates) and FA4 (CuTe-DSL).</s><s coords="14,495.82,312.81,44.59,9.57;14,72.00,326.36,412.54,9.57">Typically FA2 and FA3 require precompiling hundreds of kernels for different attention variants.</s></p><p><s coords="14,88.94,350.24,155.12,9.60">Flexibility and accessibility.</s><s coords="14,249.71,350.27,290.28,9.57;14,72.00,363.82,468.00,9.57;14,71.72,377.37,386.22,10.18">The Python based framework has already demonstrated its flexibility in practice: developers have successfully built FlexAttention and block-sparse attention variants on top of FlashAttention-4 without modifying the core framework.</s><s coords="14,463.09,377.37,76.91,9.57;14,72.00,390.92,468.00,9.57;14,72.00,404.47,468.00,9.57;14,72.00,418.02,160.92,9.57">By lowering the barrier to entry, our approach enables researchers and engineers with just a few months of GPU programming experience to contribute meaningful extensions without requiring deep expertise in C++ template metaprogramming.</s><s coords="14,237.73,418.02,302.27,9.57;14,72.00,431.57,391.60,9.57">This accessibility accelerates innovation and allows the attention mechanism research community to more rapidly explore new algorithmic variants.</s></p><p><s coords="14,88.94,445.12,451.06,9.57;14,71.61,458.67,152.40,9.57">Our vision is to provide a comprehensive framework for building all kinds of attention variants with best-in-class performance.</s><s coords="14,230.62,458.67,310.90,9.57;14,72.00,472.22,437.63,10.18">Rather than implementing each attention variant from scratch, FlashAttention-4 factors common functionality into independent, composable primitives.</s><s coords="14,514.46,472.22,27.36,9.57;14,72.00,485.77,468.00,9.57;14,71.61,499.31,400.56,9.57">Operations such as block-sparse patterns, masking strategies, variable sequence length handling, and work scheduling are all exposed as orthogonal primitives that can be freely combined.</s><s coords="14,476.95,499.31,63.27,9.57;14,72.00,512.86,468.00,9.57;14,72.00,526.41,468.00,9.57;14,72.00,539.96,35.85,9.57">This modular design ensures that optimizations and new features benefit all attention implementations built on the framework while still achieving the highest performance by compiling down to efficient GPU kernels.</s></p></div>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head n="5">Empirical Evaluation</head><p><s coords="14,71.44,580.65,468.55,10.18;14,72.00,594.20,44.97,9.57">We evaluate FlashAttention-4 efficiency compared to various open-source and closed-source baselines.</s></p><p><s coords="14,72.00,612.22,139.65,9.60">Benchmarking attention.</s><s coords="14,222.56,612.25,317.74,10.18;14,72.00,625.80,469.52,9.57;14,72.00,639.35,468.00,10.18;14,72.00,652.90,468.00,9.57;14,72.00,666.45,79.65,9.57">We measure the runtime of FlashAttention-4 across different sequence lengths and head dimensions, comparing it to standard implementations in PyTorch, FlashAttention-2<ref type="foot" coords="14,168.87,637.40,4.23,6.99" target="#foot_0">foot_0</ref> , Triton (which uses B200-specific instructions <ref type="bibr" coords="14,392.06,639.35,15.99,9.57" target="#b25">[26]</ref>), Gluon (a lower-level GPU programming language with finer control than Triton <ref type="bibr" coords="14,320.87,652.90,15.99,9.57" target="#b24">[25]</ref>), and cuDNN (a vendor's library optimized for B200 GPUs).</s><s coords="14,156.51,666.45,383.49,10.18;14,72.00,680.00,143.24,9.57">We confirm that FlashAttention-4 is up to 1.3× faster than cuDNN 9.13 and up to 2.7× faster than Triton.</s><s coords="14,220.14,680.00,320.26,10.18;14,71.73,693.54,289.53,9.57">FlashAttention-4 reaches up to 1613 TFLOPs/s, approximately 71% of the theoretical maximum TFLOPs/s on B200 GPUs.</s><s coords="15,72.00,258.13,110.89,9.60">Benchmark settings.</s><s coords="15,193.79,258.17,346.50,9.57;15,72.00,271.72,354.73,9.57">We measure runtime on a B200 GPU for different settings (with/without causal mask, head dimensions 64, 128, and (192, 128)) for BF16 inputs.</s><s coords="15,433.14,271.72,106.86,9.57;15,72.00,285.27,428.13,9.57">We vary the sequence length as 1k, 2k, ..., 32k, and set batch size so that the total number of tokens is 32k.</s><s coords="15,506.89,285.27,33.40,9.57;15,72.00,298.81,468.28,9.57;15,72.00,312.36,34.00,9.57">We set the hidden dimension to 2048, and head dimension to be either 64 or 128 (i.e., 32 heads or 16 heads).</s><s coords="15,110.84,312.36,429.56,9.57;15,72.00,325.91,207.21,9.57">For the (192, 128) configuration used in DeepSeek V3 <ref type="bibr" coords="15,370.91,312.36,10.91,9.57" target="#b6">[7]</ref>, we use 16 heads with 192 query dimensions and 128 key/value dimensions.</s><s coords="15,285.08,325.91,254.92,9.57;15,71.62,339.46,41.94,9.57;15,113.55,337.05,4.23,6.99;15,120.64,339.46,168.98,9.57">To calculate the FLOPs of the forward pass, we use 4 • seqlen 2 • head dimension • number of heads.</s><s coords="15,294.45,339.46,245.55,9.57;15,72.00,353.01,365.70,9.57">With causal masking, we divide this number by 2 to account for the fact that approximately only half of the entries are calculated.</s><s coords="15,442.51,353.01,97.49,9.57;15,72.00,366.56,468.00,9.57;15,72.00,380.11,356.18,9.57">To get the FLOPs of the backward pass, we multiply the forward pass FLOPs by 2.5 (since there are 2 matmuls in the forward pass and 5 matmuls in the backward pass, due to recomputation).</s></p></div>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head n="5.1">Forward pass</head><p><s coords="15,71.44,417.00,468.56,10.18">We report forward pass results in Figs. <ref type="figure" coords="15,269.30,417.00,5.56,9.57" target="#docling_picture_004" source="docling" subtype="body-reference" docling-image="picture_004.png" docling-page="15">4</ref> and <ref type="figure" coords="15,301.45,417.00,4.33,9.57" target="#docling_picture_005" source="docling" subtype="body-reference" docling-image="picture_005.png" docling-page="15">5</ref>, showing that FlashAttention-4 is 1.1-1.3×</s><s coords="15,72.00,430.55,178.83,9.57">faster than cuDNN 9.13 and 2.1-2.7×</s><s coords="15,254.46,430.55,88.50,9.57">faster than Triton.</s><s coords="15,347.81,430.55,192.19,9.57;15,72.00,444.10,468.00,10.18;15,72.00,457.65,139.32,9.57">For medium and long sequences (4k and above), FlashAttention-4 consistently outperforms all baselines across different head dimensions and causal masking settings.</s><s coords="15,216.68,457.65,323.31,9.57;15,72.00,471.20,218.27,9.57">The gains are larger for the causal case, which we attribute to the longest-processing-time first (LPT) scheduler.</s></p></div>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head n="5.2">Backward pass</head><p><s coords="16,71.44,250.66,198.60,9.57">We report backward pass results in Fig. <ref type="figure" coords="16,261.73,250.66,4.16,9.57" target="#docling_picture_006" source="docling" subtype="body-reference" docling-image="picture_006.png" docling-page="16">6</ref>.</s><s coords="16,274.88,250.66,265.12,10.18;16,72.00,264.21,468.00,9.57;16,72.00,277.76,23.15,9.57">FlashAttention-4 achieves consistent speedups across long sequence lengths and causal masking, demonstrating the effectiveness of our 2-CTA backward pass.</s></p><p><s coords="16,88.94,291.31,451.06,9.57;16,72.00,304.86,468.00,9.57;16,72.00,318.40,313.42,9.57">We also show the performance of the deterministic backward pass in Fig. <ref type="figure" coords="16,429.54,291.31,4.16,9.57" target="#docling_picture_007" source="docling" subtype="body-reference" docling-image="picture_007.png" docling-page="16">7</ref>. Our careful swizzling and scheduling results in a much faster deterministic backward pass, getting up to 75% the speed of the nondeterministic backward pass of the 1-CTA backward pass.</s></p></div>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head n="6">Discussion and Conclusion</head><p><s coords="16,72.00,631.25,468.29,9.57;16,72.00,644.80,468.00,9.57;16,72.00,658.35,279.09,9.57">FlashAttention-4 addresses asymmetric hardware scaling, where tensor cores are so fast that the dominant bottlenecks shift to shared-memory traffic and exponential throughput, motivating algorithmic and kernel co-design to mitigate these limits.</s><s coords="16,356.69,658.35,183.71,9.57;16,72.00,671.90,468.01,9.57;16,72.00,685.45,400.47,9.57">We redesign the pipeline around fully asynchronous MMA to overlap softmax with larger-tiled matmuls and introduce software-emulated exponential and conditional softmax rescaling to reduce non-matmul operations.</s><s coords="16,480.76,685.45,59.24,9.57;16,72.00,699.00,364.87,9.57">We leverage tensor memory and 2-CTA MMA mode to reduce shared memory traffic.</s><s coords="16,444.67,699.00,95.73,9.57;16,72.00,712.55,470.12,9.57">In addition, 2-CTA enables restructuring the global atomic accumulation, halving the number of global atomic adds.</s></p><p><s coords="17,72.00,75.51,468.00,9.57;17,72.00,89.06,418.25,9.57">FlashAttention-4 is implemented entirely in CuTe-DSL embedded in Python, preserving low-level control while achieving 20-30× faster compile times than C++ template-based kernels.</s><s coords="17,495.14,89.06,44.86,9.57;17,72.00,102.61,468.00,9.57;17,72.00,116.16,234.36,9.57">Although optimized for Blackwell GPUs, some of these algorithms can be extended to other accelerators as compute continues to outpace non-matmul units.</s></p></div>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head>A Additional Details on Experiments and Benchmarking</head></div>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head>A.1 System and libraries</head><p><s coords="20,71.44,287.90,288.94,9.57">We benchmark the speed on a B100 180GB SXM6 (1000W).</s><s coords="20,364.02,287.90,176.27,9.57;20,72.00,301.45,262.60,9.57">We warmup with 5 runs, then repeat the benchmarks 10 times, and take the average timing.</s></p><p><s coords="20,88.94,315.00,453.18,9.57">We generally used the latest versions of the libraries at the time of writing (March 2025).</s><s coords="20,72.00,328.55,93.39,9.57;20,72.00,477.19,467.99,9.57;20,72.00,490.74,468.41,10.18;20,72.00,504.29,117.57,9.57">Specifically, we use: Starting from version 9.13 and 9.14 <ref type="bibr" coords="20,250.63,477.19,16.15,9.57" target="#b19">[20]</ref>, we have worked with the cuDNN team to incorporate some techniques from FlashAttention-4 into cuDNN so that our work can benefit as many practitioners as possible.</s></p><formula xml:id="formula_14" coords="20,88.40,350.33,112.20,33.43">• CUDA 13.1 • FlashAttention 2.</formula></div>
+<div xmlns="http://www.tei-c.org/ns/1.0"><head>A.2 Backward Deterministic non-causal</head><p><s coords="20,72.00,541.18,468.00,9.57;20,71.61,554.73,322.04,9.57">For completeness, we also include performance numbers for the deterministic backward kernel without causal masking in Fig. <ref type="figure" coords="20,222.78,554.73,4.24,9.57" target="#docling_picture_009" source="docling" subtype="body-reference" docling-image="picture_009.png" docling-page="20">8</ref>, side by side with causal masking.</s></p></div><note xmlns="http://www.tei-c.org/ns/1.0" place="foot" n="1" xml:id="foot_0"><p><s coords="14,88.59,713.88,171.57,8.37">FlashAttention-3 does not run on B200</s></p></note>
+		<div type="docling-images"><head>Docling image index</head><figure xml:id="docling_picture_001" source="docling" type="figure" corresp="#/pictures/0"><head>Docling Figure 1</head><label>1</label><graphic url="images/picture_001.png" mimeType="image/png" source="docling" n="1" docling-page="6" docling-bbox="72.07949829101562,475.47930908203125,538.6240234375,719.1225509643555" docling-coord-origin="BOTTOMLEFT" docling-ref="#/pictures/0"/><figDesc><p>Figure 1: FlashAttention-4 forward pipeline. The superscript H denotes the matrices corresponding to the 'high' Q tile, and superscript L denotes matrices corresponding to the 'low' Q tile. Each Q tile corresponds to 128 query tokens.</p></figDesc></figure><figure xml:id="docling_picture_002" source="docling" type="figure" corresp="#/pictures/1"><head>Docling Figure 2</head><label>2</label><graphic url="images/picture_002.png" mimeType="image/png" source="docling" n="2" docling-page="10" docling-bbox="72.7193603515625,597.2615814208984,538.8607177734375,720.4906768798828" docling-coord-origin="BOTTOMLEFT" docling-ref="#/pictures/1"/><figDesc><p>Figure 2: FlashAttention-4 backward computation graph (5 MMA operations + 2 elementwise operations), showing the 1-CTA MMA mode software pipeline order across the prologue, main loop, and tail.</p></figDesc></figure><figure xml:id="docling_picture_003" source="docling" type="figure" corresp="#/pictures/2"><head>Docling Figure 3</head><label>3</label><graphic url="images/picture_003.png" mimeType="image/png" source="docling" n="3" docling-page="11" docling-bbox="71.42705535888672,380.771240234375,537.8901977539062,508.75177001953125" docling-coord-origin="BOTTOMLEFT" docling-ref="#/pictures/2"/><figDesc><p>Figure 3: In the 2-CTA backward dQ step, the CTA pair uses DSMEM to exchange half of the dS tile so each CTA forms an ( M 2 × 2 N ) operand and can run a CTA-pair UMMA with a doubled reduction.</p></figDesc></figure><figure xml:id="docling_picture_004" source="docling" type="figure" corresp="#/pictures/3"><head>Docling Figure 4</head><label>4</label><graphic url="images/picture_004.png" mimeType="image/png" source="docling" n="4" docling-page="15" docling-bbox="71.97542572021484,612.9634552001953,537.21875,718.8938293457031" docling-coord-origin="BOTTOMLEFT" docling-ref="#/pictures/3"/><figDesc><p>Figure 4: Forward pass TFLOPS on B200 (FP16/BF16) with head dimension 128. Left: non-causal attention. Right: causal attention. FA4 achieves 1.1-1.3 × speedup over cuDNN 9.13.0 and 2.1-2.7 × over Triton across sequence lengths. Since the initial release of our implementation, newer versions of cuDNN have incorporated many of the techniques described in this paper, yielding similar performance to FA4.</p></figDesc></figure><figure xml:id="docling_picture_005" source="docling" type="figure" corresp="#/pictures/4"><head>Docling Figure 5</head><label>5</label><graphic url="images/picture_005.png" mimeType="image/png" source="docling" n="5" docling-page="15" docling-bbox="154.72557067871094,154.89617919921875,455.76708984375,299.51513671875" docling-coord-origin="BOTTOMLEFT" docling-ref="#/pictures/4"/><figDesc><p>Figure 5: Forward pass TFLOPS comparison between cuDNN and FA4 on B200 (FP16/BF16) with head dimension (192, 128) for causal attention (typically used in DeepSeek V3 architecture)</p></figDesc></figure><figure xml:id="docling_picture_006" source="docling" type="figure" corresp="#/pictures/5"><head>Docling Figure 6</head><label>6</label><graphic url="images/picture_006.png" mimeType="image/png" source="docling" n="6" docling-page="16" docling-bbox="72.09675598144531,613.3024749755859,537.3143310546875,718.198356628418" docling-coord-origin="BOTTOMLEFT" docling-ref="#/pictures/5"/><figDesc><p>Figure 6: Backward pass TFLOPS on B200 (FP16/BF16) with head dimension 128. Left: non-causal attention. Right: causal attention.</p></figDesc></figure><figure xml:id="docling_picture_007" source="docling" type="figure" corresp="#/pictures/6"><head>Docling Figure 7</head><label>7</label><graphic url="images/picture_007.png" mimeType="image/png" source="docling" n="7" docling-page="16" docling-bbox="85.72660827636719,238.2159423828125,525.6878051757812,452.8484802246094" docling-coord-origin="BOTTOMLEFT" docling-ref="#/pictures/6"/><figDesc><p>Figure 7: Ablations for Deterministic Backward pass on B200 (FP16/BF16) with head dimension 128. Causal attention - SPT, LPT with reverse mblock order, LPT, and naive with no batch/head swizzle.</p></figDesc></figure><figure xml:id="docling_picture_009" source="docling" type="figure"><head>Docling Figure 8</head><label>8</label><graphic url="images/picture_009.png" mimeType="image/png" source="docling" n="9" docling-page="20" docling-bbox="70,607,542,723" docling-coord-origin="BOTTOMLEFT"/><figDesc><p>Figure 8: Ablations for Deterministic Backward pass on B200 with head dimension 128. Non-causal attention with batch/head swizzle versus naive. Right: causal attention - SPT, LPT with reverse mblock order, LPT, and naive with no batch/head swizzle.</p></figDesc></figure><figure xml:id="docling_table_001" source="docling" type="table" corresp="#/tables/0"><head>Docling Table 1</head><label>1</label><graphic url="images/table_001.png" mimeType="image/png" source="docling" n="1" docling-page="6" docling-bbox="215.64793395996094,343.3146667480469,395.7160339355469,404.5853271484375" docling-coord-origin="BOTTOMLEFT" docling-ref="#/tables/0"/><figDesc><p>Table 1: Roofline analysis (cycles) for the attention forward pass. For both tile sizes, MMA compute and exponential unit are the primary bottlenecks.</p></figDesc></figure><figure xml:id="docling_table_002" source="docling" type="table" corresp="#/tables/1"><head>Docling Table 2</head><label>2</label><graphic url="images/table_002.png" mimeType="image/png" source="docling" n="2" docling-page="8" docling-bbox="126.12443542480469,618.184814453125,485.59930419921875,720.5758209228516" docling-coord-origin="BOTTOMLEFT" docling-ref="#/tables/1"/><figDesc><p>Table 2: Accuracy of 2 x polynomial emulation on [0 , 1), measured against FP64 reference on 4M random inputs. FP32 columns measure the raw polynomial output; BF16 columns measure after rounding to BF16. The BF16 quantization error dominates for all degrees ≥ 3.</p></figDesc></figure><figure xml:id="docling_table_003" source="docling" type="table" corresp="#/tables/2"><head>Docling Table 3</head><label>3</label><graphic url="images/table_003.png" mimeType="image/png" source="docling" n="3" docling-page="11" docling-bbox="99.23307800292969,585.8962249755859,512.5910034179688,719.9915390014648" docling-coord-origin="BOTTOMLEFT" docling-ref="#/tables/2"/><figDesc><p>Table 3: Roofline analysis for the attention backward pass with M = N = d = 128. Shared memory traffic is the bottleneck, exceeding MMA compute time by approximately 30%. In the 2-CTA setting with M = 256 and N = d = 128 (with an exception to the dQ mma, with M = N = 128 and d = 256), shared memory traffic exceeds MMA compute time by approximately 5%.</p></figDesc></figure><figure xml:id="docling_table_004" source="docling" type="table" corresp="#/tables/3"><head>Docling Table 4</head><label>4</label><graphic url="images/table_004.png" mimeType="image/png" source="docling" n="4" docling-page="14" docling-bbox="170.87489318847656,490.7764587402344,440.8797912597656,564.3382720947266" docling-coord-origin="BOTTOMLEFT" docling-ref="#/tables/3"/><figDesc><p>Table 4: Compile time for a single kernel: FA3 (C++ templates) and FA4 (CuTe-DSL). Typically FA2 and FA3 require precompiling hundreds of kernels for different attention variants.</p></figDesc></figure></div></body>
+		<back>
+
+			<div type="acknowledgement">
+<div><head>Acknowledgments</head><p><s coords="17,71.44,157.81,468.56,9.57;17,72.00,171.36,40.58,9.57">We thank <rs type="person">Together AI</rs>, Meta, <rs type="institution">xAI</rs>, and <rs type="institution">Princeton Language and Intelligence (PLI)</rs> for compute support.</s><s coords="17,118.00,171.36,422.01,9.57;17,72.00,184.91,447.71,9.57">We gratefully acknowledge the support of the <rs type="funder">Schmidt Sciences</rs> AI2050 fellowship, the <rs type="funder">Google ML and Systems Junior Faculty Awards</rs>, and the <rs type="programName">Google Research Scholar program</rs>.</s><s coords="17,524.56,184.91,15.44,9.57;17,71.61,198.46,468.39,9.57;17,72.00,212.01,214.64,9.57">We want to further thank the following teams at <rs type="institution">Nvidia</rs>: <rs type="institution">CuDNN</rs>, <rs type="institution">TensorRT-LLM</rs>, and Cutlass teams for constant discussions, ideas, and feedback.</s></p></div>
+			</div>
+			<listOrg type="funding">
+				<org type="funding" xml:id="_fGfApKb">
+					<orgName type="program" subtype="full">Google Research Scholar program</orgName>
+				</org>
+			</listOrg>
+			<div type="annex">
+<div xmlns="http://www.tei-c.org/ns/1.0"><p><s coords="11,71.72,466.20,154.94,9.60">yields dP and dV) respectively.</s><s coords="11,231.49,466.24,308.51,9.57;11,72.00,479.79,77.00,9.57">In FA-3, accumulators are stored in registers and registers are a limited resource.</s><s coords="11,153.71,479.79,386.29,9.57;11,72.00,493.30,470.12,9.60">This imposes significant ordering constraints that-in effect-serialize the compute graph, i.e., compute S, dP, dV, dQ, dK, with only the TMA load running significantly out of turn.</s></p><p><s coords="11,72.00,506.89,468.00,9.57;11,72.00,520.40,468.49,9.60;11,72.00,533.98,384.54,9.57">In addition to that, the algorithm is similar: It iterates along the KV sequence length dimension and computes values transposed w.r.t. the forward pass, since that is the layout that the dV and dK gradient calculations require to read one of their operands from tensor memory.</s><s coords="11,461.39,533.95,78.62,9.60;11,72.00,547.53,99.49,9.57">dQ accumulates through the atomics.</s></p><p><s coords="11,88.94,561.08,451.06,9.57;11,72.00,574.63,198.43,9.57">In FA-4, TMEM enables additional schedules compared to FA-3 that provide significant overlap between MMA and non-MMA operations.</s><s coords="11,275.28,574.63,264.72,9.57;11,72.00,588.18,217.46,9.57">Specifically, just as with the forward pass, we are trying to hide the latency of the softmax calculation.</s><s coords="11,294.30,588.18,245.70,9.57;11,72.00,601.70,67.66,9.60">In FA-3, the softmax computation overlaps with the MMA for dP.</s><s coords="11,144.51,601.73,395.89,9.57;11,72.00,615.28,148.06,9.57">From the previous section, we know that on Blackwell we need at least two MMA operations to run concurrently.</s></p><p><s coords="11,88.94,628.80,350.80,9.60">We achieve this by using the dQ and dK MMA's of the previous iteration.</s><s coords="11,444.51,628.83,95.50,9.57;11,72.00,642.38,468.00,9.57;11,72.00,655.93,102.69,9.57">This requires careful management of shared memory and tensor memory resources between loading, MMA, compute, and reduction operations.</s><s coords="11,179.55,655.93,360.45,9.57;11,72.00,669.48,85.21,9.57">In particular, note that we do not have sufficient tensor memory to fit five accumulator tiles.</s><s coords="11,162.09,669.44,379.42,9.60;11,72.00,683.03,171.25,9.57">At most, four tiles of 128 by 128 elements can fit and dV and dK accumulate, and thus cannot share their space.</s><s coords="11,250.59,682.99,289.41,9.60;11,72.00,696.54,365.62,9.60">In our implementation, we have S and P share one of the tmem blocks (at offset 0) and we have dP, dS and dQ share the other one.</s><s coords="11,442.47,696.57,97.53,9.57;11,72.00,710.12,240.06,9.57">We demonstrate the computational graph of the FA-4 bwd in Figure <ref type="figure" coords="11,303.57,710.12,4.24,9.57" target="#docling_picture_002" source="docling" subtype="body-reference" docling-image="picture_002.png" docling-page="10">2</ref>.</s></p></div>			</div>
+			<div type="references">
+
+				<listBibl>
+
+<biblStruct coords="17,94.42,253.66,445.99,9.57;17,94.42,267.21,445.57,9.57;17,93.82,280.76,448.29,9.57;17,94.02,294.31,448.10,9.57;17,94.42,307.86,253.06,9.87" xml:id="b0">
+	<analytic>
+		<title level="a" type="main">CudaDMA: Optimizing GPU Memory Bandwidth via Warp Specialization</title>
+		<author>
+			<persName coords=""><forename type="first">Michael</forename><surname>Bauer</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">Henry</forename><surname>Cook</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">Brucek</forename><surname>Khailany</surname></persName>
+		</author>
+		<idno type="DOI">10.1145/2063384.2063400</idno>
+		<ptr target="https://doi.org/10.1145/2063384.2063400"/>
+	</analytic>
+	<monogr>
+		<title level="m">Proceedings of 2011 International Conference for High Performance Computing, Networking, Storage and Analysis, SC '11</title>
+		<meeting>2011 International Conference for High Performance Computing, Networking, Storage and Analysis, SC '11<address><addrLine>New York, NY, USA</addrLine></address></meeting>
+		<imprint>
+			<publisher>Association for Computing Machinery</publisher>
+			<date type="published" when="2011">2011</date>
+		</imprint>
+	</monogr>
+	<note type="raw_reference">Michael Bauer, Henry Cook, and Brucek Khailany. CudaDMA: Optimizing GPU Memory Bandwidth via Warp Specialization. In Proceedings of 2011 International Conference for High Performance Computing, Networking, Storage and Analysis, SC '11, New York, NY, USA, 2011. Association for Computing Machinery. ISBN 9781450307710. doi: 10.1145/2063384.2063400. URL https://doi.org/10.1145/2063384.2063400.</note>
+</biblStruct>
+
+<biblStruct coords="17,94.42,328.73,447.09,9.57;17,94.02,342.28,445.98,9.57;17,94.42,355.83,431.71,9.57" xml:id="b1">
+	<analytic>
+		<title level="a" type="main">Language models are few-shot learners</title>
+		<author>
+			<persName coords=""><forename type="first">Tom</forename><surname>Brown</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">Benjamin</forename><surname>Mann</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">Nick</forename><surname>Ryder</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">Melanie</forename><surname>Subbiah</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">Jared</forename><forename type="middle">D</forename><surname>Kaplan</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">Prafulla</forename><surname>Dhariwal</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">Arvind</forename><surname>Neelakantan</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">Pranav</forename><surname>Shyam</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">Girish</forename><surname>Sastry</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">Amanda</forename><surname>Askell</surname></persName>
+		</author>
+	</analytic>
+	<monogr>
+		<title level="j">Advances in neural information processing systems</title>
+		<imprint>
+			<biblScope unit="volume">33</biblScope>
+			<biblScope unit="page" from="1877" to="1901"/>
+			<date type="published" when="2020">2020</date>
+		</imprint>
+	</monogr>
+	<note type="raw_reference">Tom Brown, Benjamin Mann, Nick Ryder, Melanie Subbiah, Jared D Kaplan, Prafulla Dhariwal, Arvind Neelakantan, Pranav Shyam, Girish Sastry, Amanda Askell, et al. Language models are few-shot learners. Advances in neural information processing systems, 33:1877-1901, 2020.</note>
+</biblStruct>
+
+<biblStruct coords="17,94.42,376.71,445.58,9.57;17,94.42,390.26,445.58,9.57;17,94.42,403.81,445.27,9.57;17,93.82,417.36,222.33,9.57" xml:id="b2">
+	<analytic>
+		<title level="a" type="main">Scaling vision transformers to gigapixel images via hierarchical self-supervised learning</title>
+		<author>
+			<persName coords=""><forename type="first">Chengkuan</forename><surname>Richard J Chen</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">Yicong</forename><surname>Chen</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">Tiffany</forename><forename type="middle">Y</forename><surname>Li</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">Andrew</forename><forename type="middle">D</forename><surname>Chen</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><surname>Trister</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">Faisal</forename><surname>Rahul G Krishnan</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><surname>Mahmood</surname></persName>
+		</author>
+	</analytic>
+	<monogr>
+		<title level="m">Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition</title>
+		<meeting>the IEEE/CVF Conference on Computer Vision and Pattern Recognition</meeting>
+		<imprint>
+			<date type="published" when="2022">2022</date>
+			<biblScope unit="page" from="16144" to="16155"/>
+		</imprint>
+	</monogr>
+	<note type="raw_reference">Richard J Chen, Chengkuan Chen, Yicong Li, Tiffany Y Chen, Andrew D Trister, Rahul G Krishnan, and Faisal Mahmood. Scaling vision transformers to gigapixel images via hierarchical self-supervised learning. In Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition, pages 16144-16155, 2022.</note>
+</biblStruct>
+
+<biblStruct coords="17,94.42,438.24,445.57,9.57;17,94.42,451.79,445.57,9.57;17,93.83,465.34,397.40,9.57" xml:id="b3">
+	<analytic>
+		<title level="a" type="main">Sollya: An environment for the development of numerical codes</title>
+		<author>
+			<persName coords=""><forename type="first">Mioara</forename><surname>Sylvain Chevillard</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">Christoph</forename><surname>Joldeş</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><surname>Lauter</surname></persName>
+		</author>
+	</analytic>
+	<monogr>
+		<title level="m">Mathematical Software -ICMS</title>
+		<title level="s">Lecture Notes in Computer Science</title>
+		<meeting><address><addrLine>Berlin Heidelberg</addrLine></address></meeting>
+		<imprint>
+			<publisher>Springer</publisher>
+			<date type="published" when="2010">2010. 2010</date>
+			<biblScope unit="volume">6327</biblScope>
+			<biblScope unit="page" from="28" to="31"/>
+		</imprint>
+	</monogr>
+	<note type="raw_reference">Sylvain Chevillard, Mioara Joldeş, and Christoph Lauter. Sollya: An environment for the development of numerical codes. In Mathematical Software -ICMS 2010, volume 6327 of Lecture Notes in Computer Science, pages 28-31. Springer Berlin Heidelberg, 2010.</note>
+</biblStruct>
+
+<biblStruct coords="17,94.42,486.21,447.09,9.57;17,94.15,499.76,242.65,9.87" xml:id="b4">
+	<monogr>
+		<title level="m" type="main">FlashAttention-2: Faster Attention with Better Parallelism and Work Partitioning</title>
+		<author>
+			<persName coords=""><forename type="first">Tri</forename><surname>Dao</surname></persName>
+		</author>
+		<ptr target="https://arxiv.org/abs/2307.08691"/>
+		<imprint>
+			<date type="published" when="2023">2023</date>
+		</imprint>
+	</monogr>
+	<note type="raw_reference">Tri Dao. FlashAttention-2: Faster Attention with Better Parallelism and Work Partitioning, 2023. URL https://arxiv.org/abs/2307.08691.</note>
+</biblStruct>
+
+<biblStruct coords="17,94.42,520.64,445.87,9.57;17,94.42,534.19,445.57,9.57;17,93.82,547.74,122.69,9.57" xml:id="b5">
+	<analytic>
+		<title level="a" type="main">FlashAttention: Fast and memory-efficient exact attention with IO-awareness</title>
+		<author>
+			<persName coords=""><forename type="first">Tri</forename><surname>Dao</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">Daniel</forename><forename type="middle">Y</forename><surname>Fu</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">Stefano</forename><surname>Ermon</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">Atri</forename><surname>Rudra</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">Christopher</forename><surname>Ré</surname></persName>
+		</author>
+	</analytic>
+	<monogr>
+		<title level="m">Advances in Neural Information Processing Systems</title>
+		<imprint>
+			<date type="published" when="2022">2022</date>
+		</imprint>
+	</monogr>
+	<note type="raw_reference">Tri Dao, Daniel Y. Fu, Stefano Ermon, Atri Rudra, and Christopher Ré. FlashAttention: Fast and memory-efficient exact attention with IO-awareness. In Advances in Neural Information Processing Systems, 2022.</note>
+</biblStruct>
+
+<biblStruct coords="17,94.43,568.62,402.05,9.57" xml:id="b6">
+	<monogr>
+		<title/>
+		<author>
+			<persName coords=""><forename type="first">Deepseek-Ai</forename></persName>
+		</author>
+		<idno type="arXiv">arXiv:2412.19437</idno>
+		<imprint>
+			<date type="published" when="2024">2024</date>
+		</imprint>
+	</monogr>
+	<note type="report_type">arXiv preprint</note>
+	<note type="raw_reference">DeepSeek-AI. Deepseek-v3 technical report. arXiv preprint arXiv:2412.19437, 2024.</note>
+</biblStruct>
+
+<biblStruct coords="17,94.42,589.50,447.09,9.57;17,94.03,603.05,448.09,9.57;17,94.02,616.60,445.68,9.57;17,93.14,630.14,224.04,9.57" xml:id="b7">
+	<analytic>
+		<title level="a" type="main">An image is worth 16x16 words: Transformers for image recognition at scale</title>
+		<author>
+			<persName coords=""><forename type="first">Alexey</forename><surname>Dosovitskiy</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">Lucas</forename><surname>Beyer</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">Alexander</forename><surname>Kolesnikov</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">Dirk</forename><surname>Weissenborn</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">Xiaohua</forename><surname>Zhai</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">Thomas</forename><surname>Unterthiner</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">Mostafa</forename><surname>Dehghani</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">Matthias</forename><surname>Minderer</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">Georg</forename><surname>Heigold</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">Sylvain</forename><surname>Gelly</surname></persName>
+		</author>
+	</analytic>
+	<monogr>
+		<title level="m">International Conference on Learning Representations</title>
+		<imprint>
+			<date type="published" when="2020">2020</date>
+		</imprint>
+	</monogr>
+	<note type="raw_reference">Alexey Dosovitskiy, Lucas Beyer, Alexander Kolesnikov, Dirk Weissenborn, Xiaohua Zhai, Thomas Unterthiner, Mostafa Dehghani, Matthias Minderer, Georg Heigold, Sylvain Gelly, et al. An image is worth 16x16 words: Transformers for image recognition at scale. In International Conference on Learning Representations, 2020.</note>
+</biblStruct>
+
+<biblStruct coords="17,94.42,651.02,445.26,9.57;17,93.77,664.57,274.45,9.57" xml:id="b8">
+	<analytic>
+		<title level="a" type="main">Bounds on multiprocessing timing anomalies</title>
+		<author>
+			<persName coords=""><forename type="first">R</forename><forename type="middle">L</forename><surname>Graham</surname></persName>
+		</author>
+		<idno type="DOI">10.1137/0117039</idno>
+	</analytic>
+	<monogr>
+		<title level="j">SIAM Journal on Applied Mathematics</title>
+		<imprint>
+			<biblScope unit="volume">17</biblScope>
+			<biblScope unit="issue">2</biblScope>
+			<biblScope unit="page" from="416" to="429"/>
+			<date type="published" when="1969">1969</date>
+		</imprint>
+	</monogr>
+	<note type="raw_reference">R. L. Graham. Bounds on multiprocessing timing anomalies. SIAM Journal on Applied Mathematics, 17(2):416-429, 1969. doi: 10.1137/0117039.</note>
+</biblStruct>
+
+<biblStruct coords="17,94.42,685.45,447.10,9.57;17,94.42,699.00,445.54,9.57;17,93.59,712.55,115.03,9.57" xml:id="b9">
+	<monogr>
+		<author>
+			<persName coords=""><forename type="first">Mandy</forename><surname>Guo</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">Joshua</forename><surname>Ainslie</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">David</forename><surname>Uthus</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">Santiago</forename><surname>Ontanon</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">Jianmo</forename><surname>Ni</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">Yun-Hsuan</forename><surname>Sung</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">Yinfei</forename><surname>Yang</surname></persName>
+		</author>
+		<idno type="arXiv">arXiv:2112.07916</idno>
+		<title level="m">Longt5: Efficient text-to-text transformer for long sequences</title>
+		<imprint>
+			<date type="published" when="2021">2021</date>
+		</imprint>
+	</monogr>
+	<note type="report_type">arXiv preprint</note>
+	<note type="raw_reference">Mandy Guo, Joshua Ainslie, David Uthus, Santiago Ontanon, Jianmo Ni, Yun-Hsuan Sung, and Yinfei Yang. Longt5: Efficient text-to-text transformer for long sequences. arXiv preprint arXiv:2112.07916, 2021.</note>
+</biblStruct>
+
+<biblStruct coords="18,94.42,75.51,445.58,9.57;18,94.42,89.06,447.09,9.57;18,94.15,102.61,94.54,9.57" xml:id="b10">
+	<analytic>
+		<title level="a" type="main">Video diffusion models</title>
+		<author>
+			<persName coords=""><forename type="first">Jonathan</forename><surname>Ho</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">Tim</forename><surname>Salimans</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">Alexey</forename><surname>Gritsenko</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">William</forename><surname>Chan</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">Mohammad</forename><surname>Norouzi</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">David</forename><forename type="middle">J</forename><surname>Fleet</surname></persName>
+		</author>
+	</analytic>
+	<monogr>
+		<title level="j">Advances in Neural Information Processing Systems</title>
+		<imprint>
+			<biblScope unit="volume">35</biblScope>
+			<biblScope unit="page" from="8633" to="8646"/>
+			<date type="published" when="2022">2022</date>
+		</imprint>
+	</monogr>
+	<note type="raw_reference">Jonathan Ho, Tim Salimans, Alexey Gritsenko, William Chan, Mohammad Norouzi, and David J Fleet. Video diffusion models. Advances in Neural Information Processing Systems, 35:8633-8646, 2022.</note>
+</biblStruct>
+
+<biblStruct coords="18,94.42,125.12,445.88,9.57;18,94.42,138.67,445.54,9.57;18,93.59,152.22,115.03,9.57" xml:id="b11">
+	<monogr>
+		<title level="m" type="main">Sageattention2: Efficient attention with thorough outlier smoothing and per-thread int4 quantization</title>
+		<author>
+			<persName coords=""><forename type="first">Jintao</forename><surname>Lin</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">Mingye</forename><surname>Luo</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">Jingwen</forename><surname>Zeng</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">Jianfei</forename><surname>Zhai</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">Jun</forename><surname>Hu</surname></persName>
+		</author>
+		<idno type="arXiv">arXiv:2411.10958</idno>
+		<imprint>
+			<date type="published" when="2024">2024</date>
+		</imprint>
+	</monogr>
+	<note type="report_type">arXiv preprint</note>
+	<note type="raw_reference">Jintao Lin, Mingye Luo, Jingwen Zeng, Jianfei Zhai, and Jun Hu. Sageattention2: Efficient attention with thorough outlier smoothing and per-thread int4 quantization. arXiv preprint arXiv:2411.10958, 2024.</note>
+</biblStruct>
+
+<biblStruct coords="18,94.42,174.74,447.39,9.57;18,94.42,188.29,445.55,9.57;18,93.59,201.83,115.03,9.57" xml:id="b12">
+	<monogr>
+		<author>
+			<persName coords=""><forename type="first">Jintao</forename><surname>Lin</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">Jia</forename><surname>Zhang</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">Haofeng</forename><surname>Zheng</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">Jingwen</forename><surname>Zeng</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">Jianfei</forename><surname>Zhai</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">Jun</forename><surname>Hu</surname></persName>
+		</author>
+		<idno type="arXiv">arXiv:2410.02367</idno>
+		<title level="m">Sageattention: Accurate 8-bit attention for plug-and-play inference acceleration</title>
+		<imprint>
+			<date type="published" when="2024">2024</date>
+		</imprint>
+	</monogr>
+	<note type="report_type">arXiv preprint</note>
+	<note type="raw_reference">Jintao Lin, Jia Zhang, Haofeng Zheng, Jingwen Zeng, Jianfei Zhai, and Jun Hu. Sageat- tention: Accurate 8-bit attention for plug-and-play inference acceleration. arXiv preprint arXiv:2410.02367, 2024.</note>
+</biblStruct>
+
+<biblStruct coords="18,94.42,224.35,447.09,9.57;18,94.42,237.90,445.45,9.57;18,94.42,251.45,156.85,9.57" xml:id="b13">
+	<monogr>
+		<title level="m" type="main">Sageattention3: Fast attention on blackwell gpus via fp4 quantization</title>
+		<author>
+			<persName coords=""><forename type="first">Jintao</forename><surname>Lin</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">Mingye</forename><surname>Luo</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">Jia</forename><surname>Zhang</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">Zheng</forename><surname>Xu</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">Haofeng</forename><surname>Zheng</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">Jingwen</forename><surname>Zeng</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">Jianfei</forename><surname>Zhai</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">Jun</forename><surname>Hu</surname></persName>
+		</author>
+		<idno type="arXiv">arXiv:2505.11594</idno>
+		<imprint>
+			<date type="published" when="2025">2025</date>
+		</imprint>
+	</monogr>
+	<note type="report_type">arXiv preprint</note>
+	<note type="raw_reference">Jintao Lin, Mingye Luo, Jia Zhang, Zheng Xu, Haofeng Zheng, Jingwen Zeng, Jianfei Zhai, and Jun Hu. Sageattention3: Fast attention on blackwell gpus via fp4 quantization. arXiv preprint arXiv:2505.11594, 2025.</note>
+</biblStruct>
+
+<biblStruct coords="18,94.42,273.96,447.69,9.57;18,94.42,287.51,445.58,9.57;18,94.42,301.06,232.67,9.57" xml:id="b14">
+	<monogr>
+		<title level="m" type="main">Dissecting the nvidia hopper architecture through microbenchmarking and multiple level analysis</title>
+		<author>
+			<persName coords=""><forename type="first">Weile</forename><surname>Luo</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">Ruibo</forename><surname>Fan</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">Zeyu</forename><surname>Li</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">Dayou</forename><surname>Du</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">Hongyuan</forename><surname>Liu</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">Qiang</forename><surname>Wang</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">Xiaowen</forename><surname>Chu</surname></persName>
+		</author>
+		<idno type="arXiv">arXiv:2501.12084</idno>
+		<imprint>
+			<date type="published" when="2025">2025</date>
+		</imprint>
+	</monogr>
+	<note type="report_type">arXiv preprint</note>
+	<note type="raw_reference">Weile Luo, Ruibo Fan, Zeyu Li, Dayou Du, Hongyuan Liu, Qiang Wang, and Xiaowen Chu. Dissecting the nvidia hopper architecture through microbenchmarking and multiple level analysis. arXiv preprint arXiv:2501.12084, 2025.</note>
+</biblStruct>
+
+<biblStruct coords="18,94.42,323.58,445.58,9.57;18,94.14,337.13,445.03,9.57;18,93.82,350.68,434.93,9.57" xml:id="b15">
+	<monogr>
+		<title level="m" type="main">Handbook of Floating-Point Arithmetic</title>
+		<author>
+			<persName coords=""><forename type="first">Jean-Michel</forename><surname>Muller</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">Nicolas</forename><surname>Brunie</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">Florent</forename><surname>De Dinechin</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">Claude-Pierre</forename><surname>Jeannerod</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">Mioara</forename><surname>Joldes</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">Vincent</forename><surname>Lefèvre</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">Guillaume</forename><surname>Melquiond</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">Nathalie</forename><surname>Revol</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">Serge</forename><surname>Torres</surname></persName>
+		</author>
+		<imprint>
+			<date type="published" when="2018">2018</date>
+			<publisher>Birkhäuser Boston</publisher>
+		</imprint>
+	</monogr>
+	<note>2nd edition</note>
+	<note type="raw_reference">Jean-Michel Muller, Nicolas Brunie, Florent de Dinechin, Claude-Pierre Jeannerod, Mioara Joldes, Vincent Lefèvre, Guillaume Melquiond, Nathalie Revol, and Serge Torres. Handbook of Floating-Point Arithmetic. Birkhäuser Boston, 2nd edition, 2018. ISBN 978-3-319-76525-9.</note>
+</biblStruct>
+
+<biblStruct coords="18,94.42,373.19,283.88,9.57" xml:id="b16">
+	<monogr>
+		<author>
+			<orgName type="collaboration" coords="18,94.42,373.19,37.53,9.57">NVIDIA</orgName>
+		</author>
+		<title level="m">Nvidia H100 tensor core GPU architecture</title>
+		<imprint>
+			<date type="published" when="2022">2022</date>
+		</imprint>
+	</monogr>
+	<note type="raw_reference">NVIDIA. Nvidia H100 tensor core GPU architecture, 2022.</note>
+</biblStruct>
+
+<biblStruct coords="18,94.42,395.71,446.72,9.87;18,94.42,410.04,233.62,9.09" xml:id="b17">
+	<monogr>
+		<title level="m" type="main">CUDA Programming Guide Version 12</title>
+		<author>
+			<orgName type="collaboration" coords="18,94.42,395.71,37.76,9.57">NVIDIA</orgName>
+		</author>
+		<ptr target="https://docs.nvidia.com/cuda/cuda-c-programming-guide/index.html"/>
+		<imprint>
+			<date type="published" when="2024">2024</date>
+		</imprint>
+	</monogr>
+	<note type="raw_reference">NVIDIA. CUDA Programming Guide Version 12.4, 2024. URL https://docs.nvidia.com/ cuda/cuda-c-programming-guide/index.html.</note>
+</biblStruct>
+
+<biblStruct coords="18,94.42,431.77,446.72,9.87;18,94.14,446.11,325.74,9.09" xml:id="b18">
+	<monogr>
+		<author>
+			<orgName type="collaboration" coords="18,94.42,431.77,37.72,9.57">NVIDIA</orgName>
+		</author>
+		<ptr target="https://nvdam.widen.net/s/xqt56dflgh/nvidia-blackwell-architecture-technical-brief"/>
+		<title level="m">Nvidia Blackwell architecture technical brief</title>
+		<imprint>
+			<date type="published" when="2024">2024</date>
+		</imprint>
+	</monogr>
+	<note type="raw_reference">NVIDIA. Nvidia Blackwell architecture technical brief, 2024. https://nvdam.widen.net/s/ xqt56dflgh/nvidia-blackwell-architecture-technical-brief.</note>
+</biblStruct>
+
+<biblStruct coords="18,94.42,467.84,446.73,9.87;18,94.42,481.39,175.20,9.87" xml:id="b19">
+	<monogr>
+		<title/>
+		<author>
+			<orgName type="collaboration" coords="18,94.42,467.84,38.28,9.57">NVIDIA</orgName>
+		</author>
+		<ptr target="https://docs.nvidia.com/deeplearning/cudnn/backend/latest/release-notes.html"/>
+		<imprint>
+			<date type="published" when="2025">2025</date>
+		</imprint>
+	</monogr>
+	<note>cudnn release notes</note>
+	<note type="raw_reference">NVIDIA. cudnn release notes. https://docs.nvidia.com/deeplearning/cudnn/backend/ latest/release-notes.html, 2025.</note>
+</biblStruct>
+
+<biblStruct coords="18,94.42,503.90,446.72,9.87;18,94.42,518.24,340.94,9.09" xml:id="b20">
+	<monogr>
+		<title level="m" type="main">Nvidia cutlass documentation</title>
+		<ptr target="https://docs.nvidia.com/cutlass/media/docs/pythonDSL/cute_dsl_general/dsl_introduction.html"/>
+		<imprint>
+			<date type="published" when="2025">2025</date>
+		</imprint>
+		<respStmt>
+			<orgName>Nvidia</orgName>
+		</respStmt>
+	</monogr>
+	<note type="raw_reference">Nvidia. Nvidia cutlass documentation, 2025. URL https://docs.nvidia.com/cutlass/ media/docs/pythonDSL/cute_dsl_general/dsl_introduction.html.</note>
+</biblStruct>
+
+<biblStruct coords="18,94.42,539.97,447.10,9.57;18,94.02,553.52,445.98,9.57;18,94.42,567.07,233.48,9.57" xml:id="b21">
+	<monogr>
+		<title level="m" type="main">Code llama: Open foundation models for code</title>
+		<author>
+			<persName coords=""><forename type="first">Jonas</forename><surname>Baptiste Roziere</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">Fabian</forename><surname>Gehring</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">Sten</forename><surname>Gloeckle</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">Itai</forename><surname>Sootla</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><surname>Gat</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">Ellen</forename><surname>Xiaoqing</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">Yossi</forename><surname>Tan</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">Jingyu</forename><surname>Adi</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">Tal</forename><surname>Liu</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">Jérémy</forename><surname>Remez</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><surname>Rapin</surname></persName>
+		</author>
+		<idno type="arXiv">arXiv:2308.12950</idno>
+		<imprint>
+			<date type="published" when="2023">2023</date>
+		</imprint>
+	</monogr>
+	<note type="report_type">arXiv preprint</note>
+	<note type="raw_reference">Baptiste Roziere, Jonas Gehring, Fabian Gloeckle, Sten Sootla, Itai Gat, Xiaoqing Ellen Tan, Yossi Adi, Jingyu Liu, Tal Remez, Jérémy Rapin, et al. Code llama: Open foundation models for code. arXiv preprint arXiv:2308.12950, 2023.</note>
+</biblStruct>
+
+<biblStruct coords="18,94.42,589.58,447.69,9.57;18,94.42,603.13,445.92,9.57;18,94.42,617.46,186.30,9.09" xml:id="b22">
+	<monogr>
+		<title level="m" type="main">Flashattention-3: Fast and accurate attention with asynchrony and low-precision</title>
+		<author>
+			<persName coords=""><forename type="first">Jay</forename><surname>Shah</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">Ganesh</forename><surname>Bikshandi</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">Ying</forename><surname>Zhang</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">Vijay</forename><surname>Thakkar</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">Pradeep</forename><surname>Ramani</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">Tri</forename><surname>Dao</surname></persName>
+		</author>
+		<ptr target="https://arxiv.org/abs/2407.08608"/>
+		<imprint>
+			<date type="published" when="2024">2024</date>
+		</imprint>
+	</monogr>
+	<note type="raw_reference">Jay Shah, Ganesh Bikshandi, Ying Zhang, Vijay Thakkar, Pradeep Ramani, and Tri Dao. Flashattention-3: Fast and accurate attention with asynchrony and low-precision, 2024. URL https://arxiv.org/abs/2407.08608.</note>
+</biblStruct>
+
+<biblStruct coords="18,94.42,639.19,445.58,9.57;18,94.02,652.74,445.98,9.57;18,94.42,666.29,241.15,9.57" xml:id="b23">
+	<monogr>
+		<title level="m" type="main">Scrolls: Standardized comparison over long language sequences</title>
+		<author>
+			<persName coords=""><forename type="first">Uri</forename><surname>Shaham</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">Elad</forename><surname>Segal</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">Maor</forename><surname>Ivgi</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">Avia</forename><surname>Efrat</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">Ori</forename><surname>Yoran</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">Adi</forename><surname>Haviv</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">Ankit</forename><surname>Gupta</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">Wenhan</forename><surname>Xiong</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">Mor</forename><surname>Geva</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">Jonathan</forename><surname>Berant</surname></persName>
+		</author>
+		<idno type="arXiv">arXiv:2201.03533</idno>
+		<imprint>
+			<date type="published" when="2022">2022</date>
+		</imprint>
+	</monogr>
+	<note type="report_type">arXiv preprint</note>
+	<note type="raw_reference">Uri Shaham, Elad Segal, Maor Ivgi, Avia Efrat, Ori Yoran, Adi Haviv, Ankit Gupta, Wenhan Xiong, Mor Geva, Jonathan Berant, et al. Scrolls: Standardized comparison over long language sequences. arXiv preprint arXiv:2201.03533, 2022.</note>
+</biblStruct>
+
+<biblStruct coords="18,94.42,688.81,446.72,9.87;18,94.42,702.36,393.32,9.87" xml:id="b24">
+	<monogr>
+		<author>
+			<persName coords=""><forename type="first">Triton</forename><surname>Team</surname></persName>
+		</author>
+		<ptr target="https://github.com/triton-lang/triton/blob/main/python/tutorials/gluon/01-intro.py"/>
+		<title level="m">Gluon: A lower-level gpu programming language</title>
+		<imprint>
+			<date type="published" when="2024">2024</date>
+		</imprint>
+	</monogr>
+	<note type="raw_reference">Triton Team. Gluon: A lower-level gpu programming language. https://github.com/ triton-lang/triton/blob/main/python/tutorials/gluon/01-intro.py, 2024.</note>
+</biblStruct>
+
+<biblStruct coords="19,94.42,75.51,445.58,9.57;19,94.42,89.06,445.13,9.57;19,93.83,102.61,448.29,9.57" xml:id="b25">
+	<analytic>
+		<title level="a" type="main">Triton: an intermediate language and compiler for tiled neural network computations</title>
+		<author>
+			<persName coords=""><forename type="first">Philippe</forename><surname>Tillet</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><surname>Hsiang-Tsung</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">David</forename><surname>Kung</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><surname>Cox</surname></persName>
+		</author>
+	</analytic>
+	<monogr>
+		<title level="m">Proceedings of the 3rd ACM SIGPLAN International Workshop on Machine Learning and Programming Languages</title>
+		<meeting>the 3rd ACM SIGPLAN International Workshop on Machine Learning and Programming Languages</meeting>
+		<imprint>
+			<date type="published" when="2019">2019</date>
+			<biblScope unit="page" from="10" to="19"/>
+		</imprint>
+	</monogr>
+	<note type="raw_reference">Philippe Tillet, Hsiang-Tsung Kung, and David Cox. Triton: an intermediate language and compiler for tiled neural network computations. In Proceedings of the 3rd ACM SIGPLAN International Workshop on Machine Learning and Programming Languages, pages 10-19, 2019.</note>
+</biblStruct>
+
+<biblStruct coords="19,94.42,125.12,447.09,9.57;19,94.43,138.67,445.57,9.57;19,94.42,152.22,136.77,9.57" xml:id="b26">
+	<analytic>
+		<title level="a" type="main">Attention is all you need</title>
+		<author>
+			<persName coords=""><forename type="first">Ashish</forename><surname>Vaswani</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">Noam</forename><surname>Shazeer</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">Niki</forename><surname>Parmar</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">Jakob</forename><surname>Uszkoreit</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">Llion</forename><surname>Jones</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">Aidan</forename><forename type="middle">N</forename><surname>Gomez</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">Lukasz</forename><surname>Kaiser</surname></persName>
+		</author>
+		<author>
+			<persName coords=""><forename type="first">Illia</forename><surname>Polosukhin</surname></persName>
+		</author>
+	</analytic>
+	<monogr>
+		<title level="j">Advances in neural information processing systems</title>
+		<imprint>
+			<biblScope unit="volume">30</biblScope>
+			<date type="published" when="2017">2017</date>
+		</imprint>
+	</monogr>
+	<note type="raw_reference">Ashish Vaswani, Noam Shazeer, Niki Parmar, Jakob Uszkoreit, Llion Jones, Aidan N Gomez, Lukasz Kaiser, and Illia Polosukhin. Attention is all you need. Advances in neural information processing systems, 30, 2017.</note>
+</biblStruct>
+
+				</listBibl>
+			</div>
+		</back>
+	</text>
+</TEI>

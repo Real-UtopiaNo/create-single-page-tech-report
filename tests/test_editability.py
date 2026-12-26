@@ -46,6 +46,23 @@ MIXED_COLOR_XML = SLIDE_XML.replace(
 
 
 class EditabilityNormalizationTests(unittest.TestCase):
+    def test_preserves_transformed_color_on_run_or_default(self):
+        base = b'<a:srgbClr val="C7000B"/>'
+        tinted = b'<a:srgbClr val="C7000B"><a:tint val="50000"/></a:srgbClr>'
+        for position, expected in ((0, 0), (1, 1)):
+            with self.subTest(position=position):
+                parts = SLIDE_XML.split(base)
+                fills = [base, base, base]
+                fills[position] = tinted
+                xml = parts[0] + b"".join(c + s for c, s in zip(fills, parts[1:]))
+                count = validator.redundant_run_color_count
+                self.assertEqual(count(ElementTree.fromstring(xml)), expected)
+                normalized, _, removed = normalizer.normalize_slide(xml)
+                self.assertEqual(removed, expected)
+                root = ElementTree.fromstring(normalized)
+                self.assertEqual(root.find(".//{*}tint").get("val"), "50000")
+                self.assertEqual(count(root), 0)
+
     def test_removes_edit_locks_and_redundant_run_colors(self):
         normalized, removed_locks, removed_colors = normalizer.normalize_slide(
             SLIDE_XML

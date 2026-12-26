@@ -1,0 +1,4 @@
+forward-tests/**/final/images/*.png filter=lfs diff=lfs merge=lfs -text
+forward-tests/**/final/*.xml text eol=lf
+forward-tests/**/final/*.txt -text
+forward-tests/**/prompt.md text eol=lf
