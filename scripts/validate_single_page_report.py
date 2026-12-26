@@ -2,14 +2,18 @@
 from __future__ import annotations
 
 import argparse
-from pathlib import Path
+import math
+import posixpath
+import re
 import sys
+from pathlib import Path
 from xml.etree import ElementTree
 from zipfile import BadZipFile, ZipFile
 
-
 PRESENTATION_NS = "http://schemas.openxmlformats.org/presentationml/2006/main"
 DRAWING_NS = "http://schemas.openxmlformats.org/drawingml/2006/main"
+REL_NS = "http://schemas.openxmlformats.org/officeDocument/2006/relationships"
+NS = {"a": DRAWING_NS, "p": PRESENTATION_NS}
 LOCK_ELEMENT_TAGS = {
     f"{{{DRAWING_NS}}}spLocks",
     f"{{{DRAWING_NS}}}picLocks",
@@ -21,6 +25,11 @@ TRUE_VALUES = {"1", "true"}
 LINE_SPACING_PERCENT = 150_000
 STANDARD_WIDESCREEN_CX = 12_192_000
 STANDARD_WIDESCREEN_CY = 6_858_000
+TEMPLATE_CX = 12_196_763
+EMU_PER_PT = 12_700
+# Content layout p15:guide positions are eighths of a point. The central
+# alignment guide (3841) is deliberately not a boundary.
+LEFT, RIGHT, DIVIDER, BOTTOM = (pos / 8 for pos in (326, 7356, 391, 4102))
 EMU_PER_INCH = 914_400
 TEXT_BODY_TAGS = {
     f"{{{PRESENTATION_NS}}}txBody",
@@ -39,7 +48,7 @@ def standard_widescreen_size_issue(
         height = int(slide_size.get("cy", ""))
     except ValueError:
         return "presentation.xml has non-integer p:sldSz dimensions"
-    if (width, height) == (STANDARD_WIDESCREEN_CX, STANDARD_WIDESCREEN_CY):
+    if width in (STANDARD_WIDESCREEN_CX, TEMPLATE_CX) and height == STANDARD_WIDESCREEN_CY:
         return None
     width_inches = width / EMU_PER_INCH
     height_inches = height / EMU_PER_INCH
@@ -48,7 +57,8 @@ def standard_widescreen_size_issue(
         f"{width} x {height} EMU ({width_inches:.3f} x "
         f"{height_inches:.3f} in); expected PowerPoint standard widescreen "
         f"{STANDARD_WIDESCREEN_CX} x {STANDARD_WIDESCREEN_CY} EMU "
-        "(13.333 x 7.500 in). A matching 16:9 aspect ratio alone is insufficient"
+        f"or the supplied template {TEMPLATE_CX} x {STANDARD_WIDESCREEN_CY} EMU. "
+        "A matching 16:9 aspect ratio alone is insufficient"
     )
 
 
@@ -155,7 +165,155 @@ def parse_xml(archive: ZipFile, member: str) -> ElementTree.Element:
         raise ValueError(f"invalid XML in {member}: {exc}") from exc
 
 
-def validate(path: Path) -> list[str]:
+def relationships(archive: ZipFile, part: str, kind: str) -> dict[str, str]:
+    folder, filename = posixpath.split(part)
+    rels = f"{folder}/_rels/{filename}.rels"
+    if rels not in archive.namelist():
+        return {}
+    return {
+        rel.get("Id"): posixpath.normpath(posixpath.join(folder, rel.get("Target"))).lstrip("/")
+        for rel in parse_xml(archive, rels)
+        if rel.get("Type") == f"{REL_NS}/{kind}" and rel.get("Target")
+        and rel.get("TargetMode", "Internal") == "Internal"
+    }
+
+
+def slide_layout(archive: ZipFile, part: str) -> ElementTree.Element | None:
+    target = next(iter(relationships(archive, part, "slideLayout").values()), None)
+    return parse_xml(archive, target) if target else None
+
+
+def missing_guides(layout: ElementTree.Element) -> set[tuple[str, float]]:
+    """Read the actual content layout, not the deck's incomplete view guides."""
+    guides = {
+        (g.get("orient", "vert"), int(g.get("pos", "-1")) / 8)
+        for g in layout.findall(".//{*}sldGuideLst/{*}guide")
+    }
+    return {("vert", LEFT), ("vert", RIGHT), ("horz", DIVIDER), ("horz", BOTTOM)} - guides
+
+
+def template_guide_issues(path: Path) -> list[str]:
+    with ZipFile(path) as archive:
+        presentation = parse_xml(archive, "ppt/presentation.xml")
+        slides = relationships(archive, "ppt/presentation.xml", "slide")
+        if len(slides) != 1 or len(presentation.findall("p:sldIdLst/p:sldId", NS)) != 1:
+            return ["expected one template slide"]
+        layout = slide_layout(archive, next(iter(slides.values())))
+        if layout is None:
+            return ["template slide has no layout"]
+        if presentation.find(f"p:sldSz[@cx='{TEMPLATE_CX}']", NS) is None:
+            return ["template canvas width has changed"]
+    return validate(path)
+
+
+def _pair(xfrm: ElementTree.Element, name: str) -> tuple[float, float]:
+    node = xfrm.find(f"a:{name}", NS)
+    if node is None:
+        raise ValueError(f"missing a:{name}")
+    x, y = ("cx", "cy") if name.lower().endswith("ext") else ("x", "y")
+    return int(node.get(x, "")) / EMU_PER_PT, int(node.get(y, "")) / EMU_PER_PT
+
+
+def guide_issues(
+    slide: ElementTree.Element, layout: ElementTree.Element | None = None,
+    *, allow_header_extras: bool = False,
+) -> list[str]:
+    """Check slide objects in page coordinates, including nested group transforms."""
+    issues = []
+    inherited = {}
+    if layout is not None:
+        for shape in layout.findall("p:cSld/p:spTree/p:sp", NS):
+            ph = shape.find("p:nvSpPr/p:nvPr/p:ph", NS)
+            if ph is not None:
+                inherited[ph.get("idx", "0")] = shape.find("p:spPr/a:xfrm", NS)
+
+    def visit(shape, project, title_group=False):
+        nv = shape.find("*/p:cNvPr", NS)
+        if nv is None or nv.get("hidden", "").lower() in TRUE_VALUES:
+            return
+        name = nv.get("name") or f"#{nv.get('id', '?')}"
+        ph = shape.find("*/p:nvPr/p:ph", NS)
+        is_title = title_group or (ph is not None and ph.get("type") in ("title", "ctrTitle"))
+        is_title |= bool(re.fullmatch(r"(?:title|主标题|标题)\s*\d*", name.strip(), re.I))
+        group = shape.tag == f"{{{PRESENTATION_NS}}}grpSp"
+        if group:
+            xf = shape.find("p:grpSpPr/a:xfrm", NS)
+        elif shape.tag == f"{{{PRESENTATION_NS}}}graphicFrame":
+            xf = shape.find("p:xfrm", NS)
+        else:
+            xf = shape.find("p:spPr/a:xfrm", NS)
+        if xf is None and ph is not None:
+            xf = inherited.get(ph.get("idx", "0"))
+        if xf is None:
+            if ph is not None and not any(t.text for t in shape.iter(f"{{{DRAWING_NS}}}t")):
+                return
+            issues.append(f"{name}: missing geometry for guide check")
+            return
+        x, y = _pair(xf, "off")
+        w, h = _pair(xf, "ext")
+        angle = math.radians(int(xf.get("rot", "0")) / 60000)
+        cos, sin = math.cos(angle), math.sin(angle)
+        flip_x = -1 if xf.get("flipH") in TRUE_VALUES else 1
+        flip_y = -1 if xf.get("flipV") in TRUE_VALUES else 1
+
+        def transform(u, v):
+            dx, dy = (u - w / 2) * flip_x, (v - h / 2) * flip_y
+            return project(x + w / 2 + dx * cos - dy * sin, y + h / 2 + dx * sin + dy * cos)
+
+        if group:
+            if xf.find("a:chExt", NS) is None:
+                issues.append(f"{name}: missing group child coordinates")
+                return
+            ox, oy = _pair(xf, "chOff")
+            cw, ch = _pair(xf, "chExt")
+            # A purely vertical or horizontal group may have one zero extent.
+            def child_project(u, v):
+                return transform((u - ox) * w / (cw or w or 1), (v - oy) * h / (ch or h or 1))
+
+            for child in shape:
+                visit(child, child_project, is_title)
+            return
+
+        xs, ys = zip(*(transform(u, v) for u in (0, w) for v in (0, h)))
+        left, top, right, bottom = min(xs), min(ys), max(xs), max(ys)
+        # A multi-page deck may also have a running header or navigation above the divider.
+        header = is_title or (allow_header_extras and bottom <= DIVIDER and
+                              shape.find("p:txBody", NS) is not None)
+        low, high = (0, DIVIDER) if header else (DIVIDER, BOTTOM)
+        violations = []
+        for edge, value, limit, sign in (
+            ("left", left, LEFT, -1), ("right", right, RIGHT, 1),
+            ("top", top, low, -1), ("bottom", bottom, high, 1),
+        ):
+            if sign * (value - limit) > 1 / EMU_PER_PT:
+                violations.append(f"{edge} {value:.3f} pt (limit {limit:g})")
+        if violations:
+            zone = "title" if header else "content"
+            issues.append(f"{name}: {zone} outside guides: " + ", ".join(violations))
+
+    for shape in slide.findall("p:cSld/p:spTree/*", NS):
+        visit(shape, lambda x, y: (x, y))
+    return issues
+
+
+def selected_pages(selection: str | None, count: int) -> list[int]:
+    if not count:
+        raise ValueError("no slides to check")
+    if selection is None:
+        return list(range(1, count + 1))
+    pages = set()
+    for item in selection.split(","):
+        m = re.fullmatch(r"(\d+)(?:-(\d+))?", item.strip())
+        if not m:
+            raise ValueError(f"invalid page range: {item}")
+        first, last = int(m[1]), int(m[2] or m[1])
+        if not 1 <= first <= last <= count:
+            raise ValueError(f"page range {item} outside 1-{count} or reversed")
+        pages.update(range(first, last + 1))
+    return sorted(pages)
+
+
+def validate(path: Path, *, guides_only: bool = False, slides: str | None = None) -> list[str]:
     errors: list[str] = []
     try:
         with ZipFile(path) as archive:
@@ -171,6 +329,18 @@ def validate(path: Path) -> list[str]:
             if size_issue := standard_widescreen_size_issue(presentation):
                 errors.append(size_issue)
             slide_ids = presentation.findall(f".//{{{PRESENTATION_NS}}}sldId")
+            if guides_only:
+                by_id = relationships(archive, "ppt/presentation.xml", "slide")
+                for page in selected_pages(slides, len(slide_ids)):
+                    part = by_id.get(slide_ids[page - 1].get(f"{{{REL_NS}}}id"))
+                    if not part:
+                        raise ValueError(f"P{page}: missing slide relationship")
+                    issues = guide_issues(
+                        parse_xml(archive, part), slide_layout(archive, part),
+                        allow_header_extras=True,
+                    )
+                    errors.extend(f"P{page}: {issue}" for issue in issues)
+                return errors
             slide_parts = sorted(
                 name
                 for name in names
@@ -188,6 +358,14 @@ def validate(path: Path) -> list[str]:
 
             for slide_part in slide_parts:
                 slide = parse_xml(archive, slide_part)
+                layout = slide_layout(archive, slide_part)
+                if layout is not None and (missing := missing_guides(layout)):
+                    errors.append(
+                        f"{slide_part} missing native layout guides in pt: {sorted(missing)}; "
+                        "run scripts/normalize_groupability.py before validation"
+                    )
+                for issue in guide_issues(slide, layout):
+                    errors.append(f"{slide_part}: {issue}")
                 timing_nodes = slide.findall(f".//{{{PRESENTATION_NS}}}timing")
                 if timing_nodes:
                     errors.append(
@@ -244,7 +422,12 @@ def main() -> int:
         description="Validate the machine-checkable contract of a single-page technical report."
     )
     parser.add_argument("pptx", type=Path, help="Path to the PowerPoint .pptx file")
+    parser.add_argument("--guides-only", action="store_true",
+                        help="Check canvas and content-page bounds only, allowing multiple slides")
+    parser.add_argument("--slides", help="Content pages in presentation order, e.g. 3-9,11-31")
     args = parser.parse_args()
+    if args.slides is not None and not args.guides_only:
+        parser.error("--slides requires --guides-only")
 
     path = args.pptx.resolve()
     if path.suffix.lower() != ".pptx":
@@ -252,21 +435,26 @@ def main() -> int:
     if not path.is_file():
         return fail(f"file does not exist: {path}")
 
-    errors = validate(path)
+    errors = validate(path, guides_only=args.guides_only, slides=args.slides)
     if errors:
         for error in errors:
             print(f"FAIL {error}")
         return 1
 
+    print(f"PASS guide bounds in pt: x={LEFT}..{RIGHT}, divider={DIVIDER}, bottom={BOTTOM}. "
+          "Check the rendered text, strokes, inherited artwork and labels separately.")
+    if args.guides_only:
+        return 0
     print(
-        "PASS valid standard-widescreen single-slide PPTX without animation timing nodes, active "
+        "PASS valid widescreen single-slide PPTX without animation timing nodes, active "
         "edit-blocking locks, redundant run-level colors, or detectable multiline "
         f"text lacking explicit 150% line spacing: {path}"
     )
     print(
-        "INFO Standard widescreen physical size verified at 12192000 x 6858000 EMU. "
+        "INFO Template or standard widescreen physical size verified. "
         "Manually review title semantics, evidence boundaries, fonts, body font size, "
-        "colors, overflow, overlap, chart clarity, the bottom insight, and 150% line "
+        "colors (including theme, transformed, automatic and off-palette colors), "
+        "overflow, overlap, chart clarity, the bottom insight, and 150% line "
         "spacing for text that wraps visually without explicit XML line breaks."
     )
     return 0
